@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Master of Masters — Business System</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --orange:#E08B00;--orange-light:#f0a500;--orange-dim:#b36e00;
+  --orange-glow:rgba(224,139,0,0.10);--orange-glow-s:rgba(224,139,0,0.18);
+  --black:#09090c;--surface:#111318;--card:#161920;--card-alt:#1c1f28;
+  --border:#222530;--border-l:#2a2e3d;
+  --white:#f5f2ed;--muted:#6e778a;
+  --green:#27ae60;--red:#e74c3c;--blue:#2980b9;
+  --green-glow:rgba(39,174,96,0.12);--red-glow:rgba(231,76,60,0.12);--blue-glow:rgba(41,128,185,0.12);
+  --radius:10px;--radius-lg:16px;--radius-xl:20px;
+  --shadow:0 2px 12px rgba(0,0,0,0.35);--shadow-lg:0 8px 40px rgba(0,0,0,0.45);
+  --transition:.22s cubic-bezier(.4,0,.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--black);color:var(--white);font-family:'Barlow',sans-serif;font-size:14px;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--surface);}
+::-webkit-scrollbar-thumb{background:var(--orange-dim);border-radius:2px;}
+
+/* ══ MODE SELECTOR ══ */
+#modeScreen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:var(--black);position:relative;overflow:hidden;
+}
+#modeScreen::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 90% 60% at 50% -5%,rgba(224,139,0,0.13),transparent 65%),
+    radial-gradient(ellipse 60% 60% at 10% 100%,rgba(224,139,0,0.04),transparent 50%),
+    radial-gradient(ellipse 50% 50% at 90% 90%,rgba(224,139,0,0.04),transparent 50%);
+  pointer-events:none;
+}
+#modeScreen::after{
+  content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle, rgba(224,139,0,0.035) 1px, transparent 1px);
+  background-size:28px 28px;
+  pointer-events:none;
+}
+.mode-wrap{position:relative;z-index:1;text-align:center;padding:40px 20px;max-width:700px;margin:0 auto;}
+.mode-logo{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:40px;}
+.mode-icon{width:64px;height:64px;background:var(--orange);border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;color:var(--black);box-shadow:0 0 0 1px rgba(224,139,0,0.3),0 8px 32px rgba(224,139,0,0.25);}
+.mode-name{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:900;letter-spacing:1px;color:var(--white);text-align:left;line-height:1.1;}
+.mode-name span{color:var(--orange);}
+.mode-sub{font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-top:2px;}
+.mode-headline{font-family:'Barlow Condensed',sans-serif;font-size:46px;font-weight:900;color:var(--white);margin-bottom:10px;letter-spacing:1px;line-height:1.05;}
+.mode-headline span{color:var(--orange);}
+.mode-desc{font-size:14px;color:var(--muted);margin-bottom:44px;line-height:1.7;}
+.mode-cards{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;}
+.mode-card{
+  background:var(--card);border:1px solid var(--border-l);border-radius:var(--radius-lg);
+  padding:34px 30px;width:280px;cursor:pointer;transition:all var(--transition);text-align:left;
+  position:relative;overflow:hidden;
+}
+.mode-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--orange),var(--orange-light),transparent);opacity:0;transition:opacity .25s;}
+.mode-card::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(224,139,0,0.06),transparent 70%);opacity:0;transition:opacity .25s;}
+.mode-card:hover{border-color:var(--orange-dim);transform:translateY(-6px);box-shadow:0 16px 48px rgba(0,0,0,0.5),0 0 0 1px rgba(224,139,0,0.12);}
+.mode-card:hover::before,.mode-card:hover::after{opacity:1;}
+.mode-card-icon{font-size:34px;margin-bottom:16px;display:block;}
+.mode-card-title{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;color:var(--white);margin-bottom:8px;letter-spacing:1px;}
+.mode-card-desc{font-size:12px;color:var(--muted);line-height:1.65;}
+.mode-card-cta{margin-top:20px;font-size:12px;font-weight:700;color:var(--orange);display:flex;align-items:center;gap:6px;transition:gap .2s;}
+.mode-card:hover .mode-card-cta{gap:10px;}
+.mode-footer{margin-top:36px;font-size:10px;color:var(--border-l);letter-spacing:1px;}
+.mode-footer span{color:var(--orange-dim);}
+
+/* ══ SIDEBAR ══ */
+.sidebar{position:fixed;top:0;left:0;width:234px;height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;transition:transform var(--transition);}
+.logo{padding:22px 20px 16px;border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.logo::after{content:'';position:absolute;bottom:0;left:0;width:60%;height:1px;background:linear-gradient(90deg,var(--orange),transparent);}
+.logo-mark{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+.logo-icon{width:36px;height:36px;background:var(--orange);border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:900;color:var(--black);flex-shrink:0;box-shadow:0 2px 12px rgba(224,139,0,0.3);}
+.logo-text{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;letter-spacing:1px;color:var(--white);line-height:1.15;text-transform:uppercase;}
+.logo-text span{color:var(--orange);}
+.logo-sub{font-size:9px;letter-spacing:2.5px;color:var(--muted);text-transform:uppercase;}
+.logo-loc{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:10px;color:var(--muted);}
+nav{flex:1;padding:8px 0;overflow-y:auto;}
+.nav-sec{font-size:9px;letter-spacing:2.5px;color:var(--muted);text-transform:uppercase;padding:14px 18px 5px;font-weight:600;opacity:.7;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;cursor:pointer;border-left:2px solid transparent;transition:all var(--transition);color:var(--muted);font-size:13px;font-weight:500;text-decoration:none;position:relative;}
+.nav-item:hover{color:var(--white);background:rgba(255,255,255,0.025);}
+.nav-item.active{color:var(--orange);border-left-color:var(--orange);background:var(--orange-glow);}
+.nav-item .ico{font-size:14px;width:18px;text-align:center;}
+.nav-badge{margin-left:auto;background:var(--orange);color:var(--black);font-size:9px;font-weight:700;border-radius:20px;padding:1px 7px;font-family:'JetBrains Mono',monospace;line-height:1.6;}
+.sb-foot{padding:14px 18px;border-top:1px solid var(--border);}
+.sb-user{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.sb-av{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--orange),var(--orange-dim));display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:900;color:var(--black);flex-shrink:0;}
+.sb-name{font-size:12px;font-weight:700;color:var(--white);}
+.sb-role{font-size:10px;color:var(--muted);}
+.powered{font-size:9px;color:var(--border-l);letter-spacing:1px;text-align:center;padding-top:8px;border-top:1px solid var(--border);}
+.powered span{color:var(--orange-dim);}
+.back-btn{display:flex;align-items:center;gap:8px;padding:10px 18px 12px;font-size:11px;color:var(--muted);cursor:pointer;transition:color var(--transition);}
+.back-btn:hover{color:var(--orange);}
+
+/* ══ MAIN ══ */
+.main{margin-left:234px;min-height:100vh;}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(9,9,12,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;}
+.page-title{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;letter-spacing:2.5px;color:var(--white);text-transform:uppercase;}
+.topbar-actions{display:flex;align-items:center;gap:10px;}
+.tb-btn{background:var(--card);border:1px solid var(--border-l);color:var(--muted);padding:7px 16px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;transition:all var(--transition);font-family:'Barlow',sans-serif;}
+.tb-btn:hover{color:var(--white);border-color:var(--border-l);background:var(--card-alt);}
+.tb-btn.primary{background:var(--orange);color:var(--black);border-color:transparent;font-weight:700;box-shadow:0 2px 12px rgba(224,139,0,0.25);}
+.tb-btn.primary:hover{background:var(--orange-light);box-shadow:0 4px 18px rgba(224,139,0,0.35);}
+.tb-btn.ghost{background:transparent;border-color:var(--border-l);color:var(--muted);font-size:11px;}
+.tb-btn.ghost:hover{border-color:var(--orange-dim);color:var(--orange);}
+.notif-btn{position:relative;width:36px;height:36px;background:var(--card);border:1px solid var(--border-l);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;transition:border-color var(--transition);}
+.notif-btn:hover{border-color:var(--orange-dim);}
+.notif-dot{position:absolute;top:7px;right:7px;width:6px;height:6px;background:var(--orange);border-radius:50%;border:1.5px solid var(--black);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,139,0,0.4);}50%{box-shadow:0 0 0 4px rgba(224,139,0,0);}}
+.content{padding:24px 28px;}
+
+/* ══ PAGES ══ */
+.page{display:none;animation:pageIn .25s ease both;}
+.page.active{display:block;}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ══ STATS ══ */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;position:relative;overflow:hidden;transition:border-color var(--transition),transform var(--transition),box-shadow var(--transition);}
+.stat-card:hover{border-color:var(--orange-dim);transform:translateY(-2px);box-shadow:var(--shadow);}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--orange),transparent);}
+.stat-lbl{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;font-weight:600;}
+.stat-val{font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:800;color:var(--white);line-height:1;margin:7px 0 5px;}
+.stat-chg{font-size:11px;font-weight:500;}
+.stat-chg.up{color:var(--green);}
+.stat-chg.down{color:var(--red);}
+.stat-ico{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:30px;opacity:0.055;}
+
+/* ══ GRIDS ══ */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.g65{display:grid;grid-template-columns:1.65fr 1fr;gap:16px;}
+
+/* ══ CARD ══ */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.ch{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.ct{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;letter-spacing:1.5px;color:var(--white);text-transform:uppercase;}
+.ca{font-size:11px;color:var(--orange);cursor:pointer;font-weight:600;text-decoration:none;transition:opacity .2s;}
+.ca:hover{opacity:.75;}
+.cb{padding:20px;}
+
+/* ══ TABLE ══ */
+table{width:100%;border-collapse:collapse;}
+th{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;padding:10px 16px;border-bottom:1px solid var(--border);text-align:left;font-weight:700;}
+td{padding:11px 16px;border-bottom:1px solid rgba(255,255,255,0.035);font-size:13px;color:var(--white);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.018);}
+.tds{color:var(--muted);font-size:11px;margin-top:2px;}
+
+/* ══ BADGES ══ */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.bo{background:var(--orange-glow);color:var(--orange);border:1px solid rgba(224,139,0,0.2);}
+.bg{background:var(--green-glow);color:var(--green);border:1px solid rgba(39,174,96,0.2);}
+.br{background:var(--red-glow);color:var(--red);border:1px solid rgba(231,76,60,0.2);}
+.bb{background:var(--blue-glow);color:var(--blue);border:1px solid rgba(41,128,185,0.2);}
+.bm{background:rgba(110,119,138,0.1);color:var(--muted);border:1px solid rgba(110,119,138,0.2);}
+
+/* ══ FORMS ══ */
+.fg{margin-bottom:14px;}
+.fl{display:block;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;font-weight:700;}
+.fi,.fs,.fta{width:100%;background:var(--surface);border:1px solid var(--border-l);border-radius:8px;color:var(--white);padding:10px 13px;font-size:13px;font-family:'Barlow',sans-serif;transition:border-color var(--transition),box-shadow var(--transition);outline:none;}
+.fi:focus,.fs:focus,.fta:focus{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-glow);}
+.fs option{background:var(--surface);}
+.fta{resize:vertical;min-height:80px;line-height:1.5;}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.fi::placeholder{color:var(--muted);}
+
+/* ══ BUTTONS ══ */
+.btn{padding:10px 22px;border-radius:8px;border:none;cursor:pointer;font-family:'Barlow',sans-serif;font-size:13px;font-weight:700;transition:all var(--transition);}
+.btn-o{background:var(--orange);color:var(--black);box-shadow:0 2px 10px rgba(224,139,0,0.2);}
+.btn-o:hover{background:var(--orange-light);transform:translateY(-1px);box-shadow:0 4px 16px rgba(224,139,0,0.3);}
+.btn-out{background:transparent;border:1px solid var(--border-l);color:var(--muted);}
+.btn-out:hover{border-color:var(--orange-dim);color:var(--orange);background:var(--orange-glow);}
+.btn-row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;}
+.btn-full{width:100%;}
+
+/* ══ PROGRESS ══ */
+.pbar{height:4px;background:var(--border);border-radius:3px;overflow:hidden;}
+.pfill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--orange),var(--orange-light));transition:width 1.2s cubic-bezier(.4,0,.2,1);}
+.pfill.red{background:linear-gradient(90deg,var(--red),#ff7070);}
+.pfill.green{background:linear-gradient(90deg,var(--green),#55efc4);}
+
+/* ══ FEED ══ */
+.feed-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.035);}
+.feed-item:last-child{border-bottom:none;}
+.fdot{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.fo{background:var(--orange);}
+.fg2{background:var(--green);}
+.fb{background:var(--blue);}
+.fr2{background:var(--red);}
+.ft{font-size:12px;color:var(--muted);line-height:1.5;}
+.ft strong{color:var(--white);font-weight:600;}
+.ftime{font-size:10px;color:var(--border-l);margin-top:2px;font-family:'JetBrains Mono',monospace;}
+
+/* ══ SERVICE CARDS ══ */
+.svc-card{background:var(--card-alt);border:1px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:10px;transition:all var(--transition);cursor:pointer;position:relative;overflow:hidden;}
+.svc-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--orange),transparent);opacity:0;transition:opacity var(--transition);}
+.svc-card:hover{border-color:var(--orange-dim);transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,0,0,0.35);}
+.svc-card:hover::before{opacity:1;}
+.svc-ico{width:46px;height:46px;border-radius:10px;background:var(--orange-glow);border:1px solid rgba(224,139,0,0.18);display:flex;align-items:center;justify-content:center;font-size:20px;}
+.svc-name{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;color:var(--white);}
+.svc-desc{font-size:12px;color:var(--muted);line-height:1.65;flex:1;}
+.svc-price{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:var(--orange);}
+
+/* ══ QUOTE ══ */
+.qline{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.035);}
+.qline:last-child{border-bottom:none;}
+.qchk{accent-color:var(--orange);width:15px;height:15px;cursor:pointer;}
+.qname{flex:1;font-size:13px;}
+.qprice{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--orange);width:80px;text-align:right;}
+.qtotal{margin-top:16px;padding:16px;background:var(--orange-glow);border:1px solid rgba(224,139,0,0.18);border-radius:8px;display:flex;justify-content:space-between;align-items:center;}
+.qtlbl{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;font-weight:700;}
+.qtval{font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:800;color:var(--orange);}
+
+/* ══ CALENDAR ══ */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;}
+.cal-hdr{font-size:9px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;padding:6px 0;font-weight:700;}
+.cal-day{padding:8px 4px;border-radius:6px;font-size:12px;cursor:pointer;transition:all var(--transition);color:var(--muted);}
+.cal-day:hover{background:var(--border-l);color:var(--white);}
+.cal-day.today{background:var(--orange);color:var(--black);font-weight:800;box-shadow:0 2px 10px rgba(224,139,0,0.3);}
+.cal-day.evt{color:var(--white);position:relative;}
+.cal-day.evt::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--orange);}
+.cal-day.emp{cursor:default;}
+
+/* ══ MODAL ══ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px);padding:16px;}
+.modal-overlay.open{display:flex;animation:fadeIn .2s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal{background:var(--card);border:1px solid var(--border-l);border-radius:var(--radius-lg);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:modalIn .25s cubic-bezier(.4,0,.2,1) both;}
+@keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(10px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.mh{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.mt2{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;letter-spacing:2px;color:var(--orange);text-transform:uppercase;}
+.mc{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px;transition:color var(--transition);line-height:1;}
+.mc:hover{color:var(--white);}
+.mb{padding:24px;}
+
+/* ══ SEO ══ */
+.seo-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.seo-lbl{width:140px;font-size:12px;color:var(--muted);}
+.seo-bar{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.seo-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--orange),var(--orange-light));transition:width 1.2s cubic-bezier(.4,0,.2,1);}
+.seo-score{width:36px;text-align:right;font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--orange);}
+
+/* ══ CHART ══ */
+.chart-bars{display:flex;align-items:flex-end;gap:8px;height:120px;padding-top:10px;}
+.bwrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;}
+.bbar{width:100%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--orange),var(--orange-dim));opacity:.55;transition:opacity var(--transition),transform var(--transition);min-height:4px;}
+.bwrap:hover .bbar{opacity:1;transform:scaleY(1.02);transform-origin:bottom;}
+.blbl{font-size:9px;color:var(--muted);}
+.bval{font-size:9px;color:var(--orange);font-family:'JetBrains Mono',monospace;opacity:0;transition:opacity var(--transition);}
+.bwrap:hover .bval{opacity:1;}
+
+/* ══ PRICE CARDS ══ */
+.pc{background:var(--card-alt);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center;transition:all var(--transition);}
+.pc:hover{border-color:var(--orange-dim);transform:translateY(-3px);}
+.pc.feat{border-color:var(--orange);background:linear-gradient(135deg,rgba(224,139,0,0.07),rgba(224,139,0,0.03));}
+.ptag{font-family:'Barlow Condensed',sans-serif;font-size:38px;font-weight:800;color:var(--orange);}
+.pname{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;color:var(--white);margin-bottom:8px;letter-spacing:1px;}
+.pdesc{font-size:11px;color:var(--muted);line-height:1.65;margin-bottom:14px;}
+
+/* ══ CONTACT ══ */
+.citem{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+.citem:last-child{border-bottom:none;}
+.cico{width:38px;height:38px;background:var(--orange-glow);border:1px solid rgba(224,139,0,0.18);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.clbl{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:3px;}
+.cval{font-size:13px;color:var(--white);font-weight:500;}
+.cval a{color:var(--orange);text-decoration:none;transition:opacity .2s;}
+.cval a:hover{opacity:.75;}
+
+/* ══ STAT HIGHLIGHT ══ */
+.shl{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;}
+.sbig{font-family:'Barlow Condensed',sans-serif;font-size:52px;font-weight:900;color:var(--orange);line-height:1;}
+.ssub{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:1px;text-transform:uppercase;}
+
+/* ══ PORTAL AUTH ══ */
+#authScreen{min-height:100vh;display:flex;background:var(--black);position:relative;}
+#authScreen::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(224,139,0,0.1),transparent 70%);pointer-events:none;}
+.auth-left{flex:1;display:flex;flex-direction:column;justify-content:center;padding:60px;background:linear-gradient(135deg,#09090c,#12100a);border-right:1px solid var(--border);position:relative;overflow:hidden;}
+.auth-left::before{content:'';position:absolute;bottom:-80px;left:-80px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(224,139,0,0.06),transparent 70%);}
+.auth-right{width:480px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;padding:60px 48px;background:var(--surface);}
+.auth-tabs{display:flex;gap:4px;background:var(--card);border-radius:10px;padding:4px;margin-bottom:32px;}
+.auth-tab{flex:1;padding:9px;border-radius:7px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;transition:all var(--transition);color:var(--muted);border:none;background:transparent;font-family:'Barlow',sans-serif;}
+.auth-tab.active{background:var(--orange);color:var(--black);}
+.aform{display:none;}
+.aform.active{display:block;}
+.afttl{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;color:var(--white);margin-bottom:6px;letter-spacing:1px;}
+.afsub{font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.6;}
+.btn-auth{width:100%;padding:13px;border-radius:9px;border:none;background:var(--orange);color:var(--black);font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;letter-spacing:1px;cursor:pointer;transition:all var(--transition);margin-top:8px;box-shadow:0 4px 16px rgba(224,139,0,0.25);}
+.btn-auth:hover{background:var(--orange-light);transform:translateY(-1px);box-shadow:0 6px 22px rgba(224,139,0,0.35);}
+.auth-div{display:flex;align-items:center;gap:12px;margin:18px 0;}
+.auth-div::before,.auth-div::after{content:'';flex:1;height:1px;background:var(--border);}
+.auth-div span{font-size:11px;color:var(--muted);white-space:nowrap;}
+.wa-btn{width:100%;padding:11px;border-radius:9px;border:1px solid rgba(37,211,102,0.3);background:rgba(37,211,102,0.07);color:#25d366;font-family:'Barlow',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all var(--transition);}
+.wa-btn:hover{background:rgba(37,211,102,0.14);border-color:rgba(37,211,102,0.5);}
+.auth-foot{margin-top:22px;text-align:center;font-size:11px;color:var(--muted);}
+.auth-foot a{color:var(--orange);text-decoration:none;cursor:pointer;}
+.auth-feat{display:flex;flex-direction:column;gap:14px;margin-top:40px;}
+.afeat{display:flex;align-items:center;gap:12px;}
+.afeat-dot{width:34px;height:34px;border-radius:8px;background:var(--orange-glow);border:1px solid rgba(224,139,0,0.18);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.afeat-txt{font-size:13px;color:var(--muted);line-height:1.5;}
+.afeat-txt strong{color:var(--white);}
+.auth-headline{font-family:'Barlow Condensed',sans-serif;font-size:52px;font-weight:900;color:var(--white);line-height:1;margin-bottom:14px;letter-spacing:1px;}
+.auth-headline span{color:var(--orange);}
+.auth-subdesc{font-size:15px;color:var(--muted);line-height:1.75;max-width:360px;}
+
+/* ══ PORTAL ══ */
+#portalScreen{display:none;min-height:100vh;}
+.ph{background:rgba(17,19,24,0.97);border-bottom:1px solid var(--border);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;backdrop-filter:blur(20px);}
+.pbrand{display:flex;align-items:center;gap:10px;}
+.plogo{width:34px;height:34px;background:var(--orange);border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:900;color:var(--black);box-shadow:0 2px 10px rgba(224,139,0,0.3);}
+.pname{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;letter-spacing:1px;color:var(--white);}
+.pname span{color:var(--orange);}
+.pbadge{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;background:var(--orange-glow);border:1px solid rgba(224,139,0,0.2);color:var(--orange);padding:2px 8px;border-radius:20px;font-weight:700;}
+.puinfo{display:flex;align-items:center;gap:12px;}
+.pav{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange-dim));display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:900;color:var(--black);}
+.puname{font-size:13px;font-weight:600;}
+.purole{font-size:10px;color:var(--muted);}
+.btn-lo{background:transparent;border:1px solid var(--border-l);color:var(--muted);padding:6px 14px;border-radius:7px;cursor:pointer;font-size:11px;font-weight:600;font-family:'Barlow',sans-serif;transition:all var(--transition);}
+.btn-lo:hover{border-color:var(--red);color:var(--red);}
+.pnav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;display:flex;gap:0;overflow-x:auto;}
+.pnav::-webkit-scrollbar{height:0;}
+.pnav-item{padding:14px 18px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all var(--transition);white-space:nowrap;}
+.pnav-item:hover{color:var(--white);}
+.pnav-item.active{color:var(--orange);border-bottom-color:var(--orange);}
+.pcontent{padding:28px;max-width:1100px;margin:0 auto;}
+.pp{display:none;animation:pageIn .25s ease both;}
+.pp.active{display:block;}
+.pwelcome{background:linear-gradient(135deg,rgba(26,20,0,0.9),rgba(22,25,32,0.9));border:1px solid var(--orange-dim);border-radius:var(--radius);padding:24px 28px;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;position:relative;overflow:hidden;}
+.pwelcome::before{content:'';position:absolute;top:-30px;right:-30px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(224,139,0,0.08),transparent 70%);}
+.pwg{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;color:var(--white);line-height:1.1;}
+.pwg span{color:var(--orange);}
+.pwsub{font-size:13px;color:var(--muted);margin-top:5px;}
+.pcard{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px;}
+.pch{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.pct{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;letter-spacing:1.5px;color:var(--white);text-transform:uppercase;}
+.pcb{padding:20px;}
+.pg2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.pg3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.pstat{background:var(--card-alt);border:1px solid var(--border);border-radius:10px;padding:18px;position:relative;overflow:hidden;transition:border-color var(--transition),transform var(--transition);}
+.pstat:hover{border-color:var(--orange-dim);transform:translateY(-2px);}
+.pstat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--orange),transparent);}
+.pslbl{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;font-weight:700;}
+.psval{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:900;color:var(--white);line-height:1;margin:5px 0 3px;}
+.pssub{font-size:11px;color:var(--muted);}
+.psico{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:28px;opacity:0.06;}
+
+/* ══ TIMELINE ══ */
+.tl{position:relative;padding-left:24px;}
+.tl::before{content:'';position:absolute;left:8px;top:6px;bottom:0;width:1px;background:linear-gradient(180deg,var(--border-l),transparent);}
+.tli{position:relative;margin-bottom:22px;}
+.tldot{position:absolute;left:-20px;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--black);}
+.tlo{background:var(--orange);}
+.tlg{background:var(--green);}
+.tlb{background:var(--blue);}
+.tlm{background:var(--muted);}
+.tltitle{font-size:13px;font-weight:600;color:var(--white);}
+.tlsub{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.5;}
+.tltime{font-size:10px;color:var(--border-l);font-family:'JetBrains Mono',monospace;margin-top:3px;}
+
+/* ══ NOTIF ══ */
+.ni{display:flex;align-items:flex-start;gap:12px;padding:14px;background:var(--card-alt);border-radius:9px;border:1px solid var(--border);margin-bottom:10px;transition:border-color var(--transition);}
+.ni:hover{border-color:var(--border-l);}
+.ni.unread{border-left:3px solid var(--orange);}
+.ni-ico{font-size:20px;flex-shrink:0;margin-top:1px;}
+.ni-title{font-size:13px;font-weight:600;color:var(--white);}
+.ni-body{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.55;}
+.ni-time{font-size:10px;color:var(--border-l);font-family:'JetBrains Mono',monospace;margin-top:4px;}
+
+/* ══ WA FLOAT ══ */
+.wa-float{position:fixed;bottom:24px;right:24px;z-index:150;width:52px;height:52px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;text-decoration:none;box-shadow:0 4px 24px rgba(37,211,102,0.45),0 0 0 0 rgba(37,211,102,0.2);transition:transform var(--transition);animation:floatPulse 3s infinite;}
+.wa-float:hover{transform:scale(1.1);}
+@keyframes floatPulse{0%,100%{box-shadow:0 4px 24px rgba(37,211,102,0.45),0 0 0 0 rgba(37,211,102,0.2);}50%{box-shadow:0 4px 24px rgba(37,211,102,0.45),0 0 0 8px rgba(37,211,102,0);}}
+
+/* ══ MOBILE ══ */
+.menu-toggle{display:none;position:fixed;top:10px;left:10px;z-index:300;background:var(--card);border:1px solid var(--border-l);border-radius:8px;width:38px;height:38px;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:var(--white);}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99;backdrop-filter:blur(2px);}
+
+/* ══ UTILS ══ */
+.gap{margin-bottom:20px;}
+.fb2{display:flex;justify-content:space-between;align-items:center;}
+.divider{height:1px;background:var(--border);margin:16px 0;}
+.to{color:var(--orange);}
+.tm{color:var(--muted);}
+.ts{font-size:12px;}
+.tx{font-size:11px;}
+.mono{font-family:'JetBrains Mono',monospace;}
+.search-bar{display:flex;align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.01);}
+
+/* ══ TOAST ══ */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);z-index:9999;background:var(--orange);color:var(--black);padding:12px 22px;border-radius:9px;font-weight:700;font-size:13px;font-family:'Barlow',sans-serif;box-shadow:0 4px 28px rgba(224,139,0,0.45);opacity:0;transition:all .3s cubic-bezier(.4,0,.2,1);pointer-events:none;white-space:nowrap;}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .sidebar-overlay.visible{display:block;}
+  .main{margin-left:0;}
+  .menu-toggle{display:flex;}
+  .topbar{padding:0 16px 0 58px;}
+  .content{padding:18px 16px;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .g2,.g3,.g4,.g65,.fr{grid-template-columns:1fr;}
+  .stat-val{font-size:28px;}
+  #authScreen{flex-direction:column;min-height:auto;}
+  .auth-left{display:none;}
+  .auth-right{width:100%;padding:32px 24px;justify-content:flex-start;flex:1;}
+  .pg2,.pg3{grid-template-columns:1fr;}
+  .mode-cards{flex-direction:column;align-items:center;}
+  .pcontent{padding:16px;}
+  .pnav{padding:0 16px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     MODE SELECTOR
+════════════════════════════════════════ -->
+<div id="modeScreen">
+  <div class="mode-wrap">
+    <div class="mode-logo">
+      <div class="mode-icon">MM</div>
+      <div>
+        <div class="mode-name">Master of <span>Masters</span></div>
+        <div class="mode-sub">General Construction · Est. 2011</div>
+      </div>
+    </div>
+    <div class="mode-headline">Choose Your <span>Portal</span></div>
+    <div class="mode-desc">Bushbuckridge's leading construction company · Thulamahashe, Mpumalanga · OFO 671101</div>
+    <div class="mode-cards">
+      <div class="mode-card" onclick="enterAdmin()">
+        <span class="mode-card-icon">🏗️</span>
+        <div class="mode-card-title">Admin Dashboard</div>
+        <div class="mode-card-desc">Manage bookings, clients, quotes, projects, payments, SEO analytics and business settings.</div>
+        <div class="mode-card-cta">Enter Admin →</div>
+      </div>
+      <div class="mode-card" onclick="enterPortalAuth()">
+        <span class="mode-card-icon">👤</span>
+        <div class="mode-card-title">Client Portal</div>
+        <div class="mode-card-desc">Register or sign in to track your jobs, view quotes, manage payments and book new services.</div>
+        <div class="mode-card-cta">Enter Portal →</div>
+      </div>
+    </div>
+    <div class="mode-footer">Built by <span>Synapse Systems</span> · masterofmasters.co.za</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     ADMIN SYSTEM
+════════════════════════════════════════ -->
+<div id="adminSystem" style="display:none;">
+
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <div class="logo-mark">
+      <div class="logo-icon">MM</div>
+      <div><div class="logo-text">Master of <span>Masters</span></div></div>
+    </div>
+    <div class="logo-sub">General Construction · Est. 2011</div>
+    <div class="logo-loc">📍 Thulamahashe, Mpumalanga</div>
+  </div>
+  <nav>
+    <div class="back-btn" onclick="backToMode()">← Back to Home</div>
+    <div class="nav-sec">Main</div>
+    <a class="nav-item active" onclick="showPage('dashboard',this)"><span class="ico">📊</span> Dashboard</a>
+    <a class="nav-item" onclick="showPage('bookings',this)"><span class="ico">📅</span> Bookings <span class="nav-badge">3</span></a>
+    <a class="nav-item" onclick="showPage('clients',this)"><span class="ico">👥</span> Clients</a>
+    <a class="nav-item" onclick="showPage('quotes',this)"><span class="ico">📋</span> Quote Builder</a>
+    <div class="nav-sec">Services</div>
+    <a class="nav-item" onclick="showPage('services',this)"><span class="ico">⚡</span> Our Services</a>
+    <a class="nav-item" onclick="showPage('products',this)"><span class="ico">🛒</span> Products & Pricing</a>
+    <a class="nav-item" onclick="showPage('projects',this)"><span class="ico">🏗️</span> Projects</a>
+    <a class="nav-item" onclick="showPage('payments',this)"><span class="ico">💳</span> Payments</a>
+    <div class="nav-sec">Growth</div>
+    <a class="nav-item" onclick="showPage('seo',this)"><span class="ico">🔍</span> SEO & Analytics</a>
+    <a class="nav-item" onclick="showPage('contact',this)"><span class="ico">📞</span> Contact Info</a>
+    <a class="nav-item" onclick="showPage('settings',this)"><span class="ico">⚙️</span> Settings</a>
+  </nav>
+  <div class="sb-foot">
+    <div class="sb-user">
+      <div class="sb-av">M</div>
+      <div><div class="sb-name">Admin Portal</div><div class="sb-role">Master of Masters</div></div>
+    </div>
+    <div class="powered">Built by <span>Synapse Systems</span></div>
+  </div>
+</aside>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<div class="menu-toggle" onclick="toggleSidebar()">☰</div>
+
+<main class="main">
+  <div class="topbar">
+    <div class="page-title" id="pageTitle">DASHBOARD</div>
+    <div class="topbar-actions">
+      <button class="tb-btn ghost" onclick="enterPortalAuth()">👤 Client Portal</button>
+      <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+      <button class="tb-btn primary" onclick="openModal('newBooking')">+ New Booking</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+  <!-- ── DASHBOARD ── -->
+  <div class="page active" id="pg-dashboard">
+    <div class="card gap" style="background:linear-gradient(135deg,rgba(26,20,0,0.9),rgba(22,25,32,0.8));border-color:var(--orange-dim);position:relative;overflow:hidden;">
+      <div style="position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(224,139,0,0.07),transparent 70%);pointer-events:none;"></div>
+      <div class="cb" style="padding:20px 24px;">
+        <div class="fb2" style="flex-wrap:wrap;gap:12px;">
+          <div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;">Welcome back, Master of Masters 👋</div>
+            <div class="tm tx" style="margin-top:5px;">Bushbuckridge's leading construction company · <span style="color:var(--orange-dim);font-family:'JetBrains Mono',monospace;">OFO 671101</span> · <span style="color:var(--orange-dim);font-family:'JetBrains Mono',monospace;">SAQA 91761</span></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="tel:+27137731116" class="btn btn-out" style="font-size:11px;padding:6px 12px;text-decoration:none;">📞 +27 13 773 1116</a>
+            <a href="https://wa.me/27820649768" target="_blank" class="btn btn-o" style="font-size:11px;padding:6px 12px;text-decoration:none;">💬 WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-lbl">Total Revenue</div><div class="stat-val">R84K</div><div class="stat-chg up">↑ 18% this month</div><div class="stat-ico">💰</div></div>
+      <div class="stat-card"><div class="stat-lbl">Active Projects</div><div class="stat-val">12</div><div class="stat-chg up">↑ 4 new this week</div><div class="stat-ico">🏗️</div></div>
+      <div class="stat-card"><div class="stat-lbl">Pending Quotes</div><div class="stat-val">7</div><div class="stat-chg down">↓ 2 expired</div><div class="stat-ico">📋</div></div>
+      <div class="stat-card"><div class="stat-lbl">Total Clients</div><div class="stat-val">38</div><div class="stat-chg up">↑ 5 this month</div><div class="stat-ico">👥</div></div>
+    </div>
+    <div class="g65 gap">
+      <div class="card">
+        <div class="ch"><div class="ct">Monthly Revenue</div><span class="badge bg">● Live</span></div>
+        <div class="cb">
+          <div class="chart-bars">
+            <div class="bwrap"><div class="bval">R42K</div><div class="bbar" style="height:42%"></div><div class="blbl">Oct</div></div>
+            <div class="bwrap"><div class="bval">R55K</div><div class="bbar" style="height:55%"></div><div class="blbl">Nov</div></div>
+            <div class="bwrap"><div class="bval">R38K</div><div class="bbar" style="height:38%"></div><div class="blbl">Dec</div></div>
+            <div class="bwrap"><div class="bval">R70K</div><div class="bbar" style="height:70%"></div><div class="blbl">Jan</div></div>
+            <div class="bwrap"><div class="bval">R62K</div><div class="bbar" style="height:62%"></div><div class="blbl">Feb</div></div>
+            <div class="bwrap"><div class="bval">R84K</div><div class="bbar" style="height:88%"></div><div class="blbl">Mar</div></div>
+          </div>
+          <div class="divider"></div>
+          <div class="fb2"><span class="tm ts">Best: <span class="to mono">March — R84,200</span></span><span class="tm ts">Target: <span class="to mono">R100K</span></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct">Live Activity</div></div>
+        <div class="cb" style="padding:12px 20px;">
+          <div class="feed-item"><div class="fdot fo"></div><div><div class="ft"><strong>New booking</strong> — Solar Install, Thulamahashe</div><div class="ftime">2 min ago</div></div></div>
+          <div class="feed-item"><div class="fdot fo"></div><div><div class="ft"><strong>Quote accepted</strong> — CCTV System R12,500</div><div class="ftime">18 min ago</div></div></div>
+          <div class="feed-item"><div class="fdot fb"></div><div><div class="ft"><strong>Payment received</strong> R8,000 — Aircon job</div><div class="ftime">1 hr ago</div></div></div>
+          <div class="feed-item"><div class="fdot fr2"></div><div><div class="ft"><strong>Quote expired</strong> — Plumbing (Bushbuckridge)</div><div class="ftime">3 hrs ago</div></div></div>
+          <div class="feed-item"><div class="fdot fg2"></div><div><div class="ft"><strong>Project completed</strong> — Gate motor install</div><div class="ftime">Yesterday</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card gap" style="overflow:hidden;">
+      <div class="ch"><div class="ct">Company Highlights</div><span class="badge bo">Certified</span></div>
+      <div class="g4" style="padding:0;">
+        <div class="shl" style="border-right:1px solid var(--border);"><div class="sbig">10+</div><div class="ssub">Years Exp.</div></div>
+        <div class="shl" style="border-right:1px solid var(--border);"><div class="sbig">1K+</div><div class="ssub">Jobs Done</div></div>
+        <div class="shl" style="border-right:1px solid var(--border);"><div class="sbig">100%</div><div class="ssub">Happy Clients</div></div>
+        <div class="shl"><div class="sbig">COC</div><div class="ssub">Certified</div></div>
+      </div>
+    </div>
+    <div class="card gap">
+      <div class="ch"><div class="ct">Recent Bookings</div><a class="ca" onclick="showPage('bookings',null)">View all →</a></div>
+      <table>
+        <thead><tr><th>Client</th><th>Service</th><th>Date</th><th>Value</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Thabo Nkosi<div class="tds">Thulamahashe</div></td><td>Solar Installation</td><td class="mono tx">01 Apr 2025</td><td class="mono to">R28,000</td><td><span class="badge bo">Pending</span></td><td><button class="btn btn-out" style="padding:4px 9px;font-size:10px" onclick="openModal('updateStatus')">Update</button></td></tr>
+          <tr><td>Sipho Dlamini<div class="tds">Bushbuckridge</div></td><td>CCTV System</td><td class="mono tx">28 Mar 2025</td><td class="mono to">R12,500</td><td><span class="badge bg">Active</span></td><td><button class="btn btn-out" style="padding:4px 9px;font-size:10px" onclick="openModal('updateStatus')">Update</button></td></tr>
+          <tr><td>Nomsa Khumalo<div class="tds">Acornhoek</div></td><td>Aircon 18K BTU</td><td class="mono tx">25 Mar 2025</td><td class="mono to">R13,400</td><td><span class="badge bg">Completed</span></td><td><button class="btn btn-out" style="padding:4px 9px;font-size:10px">Invoice</button></td></tr>
+          <tr><td>Rethabile Mokoena<div class="tds">Graskop</div></td><td>Plumbing</td><td class="mono tx">22 Mar 2025</td><td class="mono to">R6,400</td><td><span class="badge br">Overdue</span></td><td><button class="btn btn-out" style="padding:4px 9px;font-size:10px">Follow Up</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── BOOKINGS ── -->
+  <div class="page" id="pg-bookings">
+    <div class="g65 gap">
+      <div class="card">
+        <div class="ch"><div class="ct">All Bookings</div><button class="tb-btn primary" style="font-size:11px;padding:5px 12px;" onclick="openModal('newBooking')">+ New</button></div>
+        <div class="search-bar"><input class="fi" style="padding:6px 12px;" placeholder="🔍 Search bookings…" oninput="filterTable(this,'bookingsTable')"/></div>
+        <table id="bookingsTable">
+          <thead><tr><th>Client</th><th>Service</th><th>Date</th><th>Value</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>Thabo Nkosi<div class="tds">Thulamahashe</div></td><td>Solar Install</td><td class="mono tx">01 Apr 2025</td><td class="mono to">R28,000</td><td><span class="badge bo">Pending</span></td><td><button class="btn btn-out" style="padding:4px 9px;font-size:10px" onclick="openModal('updateStatus')">Update</button></td></tr>
+            <tr><td>Sipho Dlamini<div class="tds">Bushbuckridge</div></td><td>CCTV System</td><td class="mono tx">28 Mar 2025</td><td class="mono to">R12,500</td><td><span class="badge bg">Active</span></td><td><button class="btn btn-out" style="padding:4px 9px;font-size:10px" onclick="openModal('updateStatus')">Update</button></td></tr>
+            <tr><td>Nomsa Khumalo<div class="tds">Acornhoek</div></td><td>Aircon 18K BTU</td><td class="mono tx">25 Mar 2025</td><td class="mono to">R13,400</td><td><span class="badge bg">Completed</span></td><td><button class="btn btn-out" style="padding:4px 9px;font-size:10px">Invoice</button></td></tr>
+            <tr><td>Rethabile Mokoena<div class="tds">Graskop</div></td><td>Plumbing</td><td class="mono tx">22 Mar 2025</td><td class="mono to">R6,400</td><td><span class="badge br">Overdue</span></td><td><button class="btn btn-out" style="padding:4px 9px;font-size:10px">Follow Up</button></td></tr>
+            <tr><td>John Mahlangu<div class="tds">Hazyview</div></td><td>Gate Motor D5</td><td class="mono tx">20 Mar 2025</td><td class="mono to">R10,000</td><td><span class="badge bg">Completed</span></td><td><button class="btn btn-out" style="padding:4px 9px;font-size:10px">Invoice</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct">April 2025</div><span class="ca">◀ ▶</span></div>
+        <div class="cb">
+          <div class="cal-grid">
+            <div class="cal-hdr">Su</div><div class="cal-hdr">Mo</div><div class="cal-hdr">Tu</div><div class="cal-hdr">We</div><div class="cal-hdr">Th</div><div class="cal-hdr">Fr</div><div class="cal-hdr">Sa</div>
+            <div class="cal-day emp"></div><div class="cal-day evt">1</div><div class="cal-day">2</div><div class="cal-day">3</div><div class="cal-day today">4</div><div class="cal-day">5</div><div class="cal-day">6</div>
+            <div class="cal-day">7</div><div class="cal-day evt">8</div><div class="cal-day">9</div><div class="cal-day evt">10</div><div class="cal-day">11</div><div class="cal-day">12</div><div class="cal-day">13</div>
+            <div class="cal-day">14</div><div class="cal-day">15</div><div class="cal-day">16</div><div class="cal-day">17</div><div class="cal-day">18</div><div class="cal-day">19</div><div class="cal-day">20</div>
+            <div class="cal-day">21</div><div class="cal-day">22</div><div class="cal-day">23</div><div class="cal-day">24</div><div class="cal-day">25</div><div class="cal-day">26</div><div class="cal-day">27</div>
+            <div class="cal-day">28</div><div class="cal-day">29</div><div class="cal-day evt">30</div>
+          </div>
+          <div class="divider"></div>
+          <div class="tx tm">🟠 Dots = scheduled jobs</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CLIENTS ── -->
+  <div class="page" id="pg-clients">
+    <div class="card">
+      <div class="ch"><div class="ct">Client Database</div><span class="badge bm">5 Clients</span></div>
+      <div class="search-bar"><input class="fi" style="padding:6px 12px;" placeholder="🔍 Search clients…" oninput="filterTable(this,'clientsTable')"/></div>
+      <table id="clientsTable">
+        <thead><tr><th>Name</th><th>Phone</th><th>Location</th><th>Last Service</th><th>Total Spent</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Thabo Nkosi</td><td class="tds mono">072 xxx xxxx</td><td class="tds">Thulamahashe</td><td class="tds">Solar Install</td><td class="mono to">R28,000</td><td><span class="badge bg">Active</span></td></tr>
+          <tr><td>Sipho Dlamini</td><td class="tds mono">083 xxx xxxx</td><td class="tds">Bushbuckridge</td><td class="tds">CCTV System</td><td class="mono to">R12,500</td><td><span class="badge bg">Active</span></td></tr>
+          <tr><td>Nomsa Khumalo</td><td class="tds mono">061 xxx xxxx</td><td class="tds">Acornhoek</td><td class="tds">Aircon 18K</td><td class="mono to">R13,400</td><td><span class="badge bm">Completed</span></td></tr>
+          <tr><td>Rethabile Mokoena</td><td class="tds mono">079 xxx xxxx</td><td class="tds">Graskop</td><td class="tds">Plumbing</td><td class="mono to">R6,400</td><td><span class="badge br">Overdue</span></td></tr>
+          <tr><td>John Mahlangu</td><td class="tds mono">076 xxx xxxx</td><td class="tds">Hazyview</td><td class="tds">Gate Motor D5</td><td class="mono to">R10,000</td><td><span class="badge bm">Completed</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── QUOTES ── -->
+  <div class="page" id="pg-quotes">
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><div class="ct">Build Quote</div><span class="badge bo">Live Calc</span></div>
+        <div class="cb">
+          <div class="fg"><label class="fl">Client Name</label><input class="fi" placeholder="Enter client name…"/></div>
+          <div class="fg"><label class="fl">Service Type</label><select class="fs" onchange="calcQuote()"><option>Solar & Electrical</option><option>Aircon & Refrigeration</option><option>CCTV & Security</option><option>Plumbing</option><option>Building & Renovation</option></select></div>
+          <div class="divider"></div>
+          <div class="fl" style="margin-bottom:10px;">Select Line Items</div>
+          <div class="qline"><input type="checkbox" class="qchk" checked onchange="calcQuote()"/><span class="qname">Base labour charge</span><span class="qprice">R 3,500</span></div>
+          <div class="qline"><input type="checkbox" class="qchk" onchange="calcQuote()"/><span class="qname">Materials & components</span><span class="qprice">R 8,200</span></div>
+          <div class="qline"><input type="checkbox" class="qchk" onchange="calcQuote()"/><span class="qname">Site inspection & report</span><span class="qprice">R 1,200</span></div>
+          <div class="qline"><input type="checkbox" class="qchk" onchange="calcQuote()"/><span class="qname">1-year warranty & support</span><span class="qprice">R 2,000</span></div>
+          <div class="qline"><input type="checkbox" class="qchk" onchange="calcQuote()"/><span class="qname">COC Certificate</span><span class="qprice">R 1,500</span></div>
+          <div class="qtotal">
+            <div><div class="qtlbl">Total Estimate</div><div class="tx tm" style="margin-top:3px;">VAT incl · Travelling extra</div></div>
+            <div class="qtval" id="quoteTotalDisplay">R 3,500</div>
+          </div>
+          <div class="btn-row"><button class="btn btn-out">Save Draft</button><button class="btn btn-o" onclick="openModal('sendQuote')">📤 Send Quote</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct">Saved Quotes</div><span class="ca">Export</span></div>
+        <table>
+          <thead><tr><th>Client</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Thabo Nkosi<div class="tds">Solar Combo — 26 Mar</div></td><td class="mono to">R30,000</td><td><span class="badge bg">Accepted</span></td></tr>
+            <tr><td>Sipho Dlamini<div class="tds">CCTV — 22 Mar</div></td><td class="mono to">R12,500</td><td><span class="badge bg">Accepted</span></td></tr>
+            <tr><td>John Mahlangu<div class="tds">Electrical — 18 Mar</div></td><td class="mono to">R9,800</td><td><span class="badge bo">Pending</span></td></tr>
+            <tr><td>Fatima Essack<div class="tds">Plumbing — 14 Mar</div></td><td class="mono to">R5,200</td><td><span class="badge br">Expired</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SERVICES ── -->
+  <div class="page" id="pg-services">
+    <div class="card gap" style="background:linear-gradient(135deg,rgba(26,20,0,0.9),var(--card));border-color:var(--orange-dim);">
+      <div class="cb" style="padding:16px 20px;">
+        <div class="fb2">
+          <div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;">🏆 We Issue Certificates of Compliance (COC)</div>
+            <div class="tm tx" style="margin-top:3px;">OFO Code 671101 · SAQA Qualification ID 91761 · Est. 2011 · Bushbuckridge, Mpumalanga</div>
+          </div>
+          <span class="badge bo">Certified</span>
+        </div>
+      </div>
+    </div>
+    <div class="g3">
+      <div class="svc-card"><div class="svc-ico">⚡</div><div class="svc-name">Electrical</div><div class="svc-desc">Faulty finding, house wiring with COC, repair of all electrical appliances. DB boards & compliance certificates.</div><div class="svc-price">From R1,500</div></div>
+      <div class="svc-card"><div class="svc-ico">☀️</div><div class="svc-name">Renewable Energy</div><div class="svc-desc">Supply & install solar systems, batteries, inverters and PV installation. Off-grid & hybrid systems available.</div><div class="svc-price">From R30,000</div></div>
+      <div class="svc-card"><div class="svc-ico">📹</div><div class="svc-name">CCTV Cameras</div><div class="svc-desc">CCTV, electric fence, alarm systems, access control, fire alarms, gate motors and garage security.</div><div class="svc-price">From R8,000</div></div>
+      <div class="svc-card"><div class="svc-ico">🔧</div><div class="svc-name">Plumbing</div><div class="svc-desc">All bathroom content, suite bathrooms, drains, boreholes, tank installations and repairs.</div><div class="svc-price">From R800</div></div>
+      <div class="svc-card"><div class="svc-ico">❄️</div><div class="svc-name">Aircon Installation</div><div class="svc-desc">Supply & install all types of aircon — domestic and industrial. Service and maintenance. Kelona Inverter range.</div><div class="svc-price">From R850</div></div>
+      <div class="svc-card"><div class="svc-ico">🧊</div><div class="svc-name">Refrigeration</div><div class="svc-desc">Fridge re-gas, repair all kinds of fridges, domestic and industrial. Rebuild of cold storage and freezer rooms.</div><div class="svc-price">From R600</div></div>
+      <div class="svc-card"><div class="svc-ico">🚪</div><div class="svc-name">Gate Motors</div><div class="svc-desc">Residential gate motors supply, installation and service maintenance. Trade-in options available. Centurion D3 & D5.</div><div class="svc-price">From R8,000</div></div>
+      <div class="svc-card"><div class="svc-ico">🏗️</div><div class="svc-name">Building Construction</div><div class="svc-desc">Full building construction, house renovations, extensions. Tiling & all bathroom accessories installations.</div><div class="svc-price">Custom Quote</div></div>
+      <div class="svc-card"><div class="svc-ico">🎨</div><div class="svc-name">Painting & Partitions</div><div class="svc-desc">Interior & exterior painting, partition repairs and installations for residential and commercial properties.</div><div class="svc-price">From R2,000</div></div>
+    </div>
+  </div>
+
+  <!-- ── PRODUCTS ── -->
+  <div class="page" id="pg-products">
+    <div class="card gap">
+      <div class="ch"><div class="ct">☀️ Solar Combo Specials</div><span class="badge bo">Installation Included</span></div>
+      <div class="cb"><div class="g2" style="gap:14px;">
+        <div class="pc"><div class="pname">Combo 1</div><div class="ptag">R30,000</div><div class="pdesc">24V 3KW Off Grid Inverter + 24V 2.5KW Lithium Battery · Installation included</div><button class="btn btn-o btn-full" onclick="toast('📦 Order request sent!')">Order Now</button></div>
+        <div class="pc feat"><div style="font-size:10px;color:var(--orange);font-weight:700;letter-spacing:1px;margin-bottom:5px;">⭐ MOST POPULAR</div><div class="pname">Combo 2</div><div class="ptag">R40,000</div><div class="pdesc">48V 5KW Off Grid Inverter + 48V 5.12KW Lithium Ion Battery Pack IP6 · Installation included</div><button class="btn btn-o btn-full" onclick="toast('📦 Order request sent!')">Order Now</button></div>
+        <div class="pc"><div class="pname">Combo 3</div><div class="ptag">R45,000</div><div class="pdesc">24V 3KW Inverter + 24V 2.5KW Lithium Battery + 5×550W Solar Panels · Installation included</div><button class="btn btn-o btn-full" onclick="toast('📦 Order request sent!')">Order Now</button></div>
+        <div class="pc feat"><div style="font-size:10px;color:var(--orange);font-weight:700;letter-spacing:1px;margin-bottom:5px;">🔥 FULL PACKAGE</div><div class="pname">Combo 4</div><div class="ptag">R65,000</div><div class="pdesc">48V 5KW Inverter + 48V 5.12KW Lithium Ion Battery Pack IP6 + 5×550W Solar Panels · Installation included</div><button class="btn btn-o btn-full" onclick="toast('📦 Order request sent!')">Order Now</button></div>
+      </div></div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><div class="ct">❄️ Kelona Inverter Aircon</div><span class="badge bb">Install Included</span></div>
+        <div class="cb">
+          <div class="g3" style="gap:10px;margin-bottom:14px;">
+            <div class="pc" style="padding:14px;"><div class="pname" style="font-size:13px;">12,000 BTU</div><div class="ptag" style="font-size:26px;">R10,400</div><button class="btn btn-out" style="font-size:11px;padding:5px 10px;width:100%;margin-top:8px;" onclick="toast('📦 Order sent!')">Order</button></div>
+            <div class="pc feat" style="padding:14px;"><div class="pname" style="font-size:13px;">18,000 BTU</div><div class="ptag" style="font-size:26px;">R13,400</div><button class="btn btn-o" style="font-size:11px;padding:5px 10px;width:100%;margin-top:8px;" onclick="toast('📦 Order sent!')">Order</button></div>
+            <div class="pc" style="padding:14px;"><div class="pname" style="font-size:13px;">24,000 BTU</div><div class="ptag" style="font-size:26px;">R16,100</div><button class="btn btn-out" style="font-size:11px;padding:5px 10px;width:100%;margin-top:8px;" onclick="toast('📦 Order sent!')">Order</button></div>
+          </div>
+          <div style="padding:12px;background:var(--surface);border-radius:8px;border:1px solid var(--border);">
+            <div class="fb2" style="margin-bottom:8px;"><span class="ts">Standard Maintenance</span><span class="mono to" style="font-size:16px;font-weight:700;">R850</span></div>
+            <div class="divider" style="margin:8px 0;"></div>
+            <div class="fb2"><span class="ts">Comprehensive Maintenance</span><span class="mono to" style="font-size:16px;font-weight:700;">R1,100</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct">🚪 Gate Motors</div><span class="badge bg">Centurion</span></div>
+        <div class="cb">
+          <div class="g2" style="gap:10px;">
+            <div class="pc" style="padding:14px;text-align:center;"><div class="pname" style="font-size:14px;">D3 Smart</div><div class="ptag" style="font-size:28px;">R8,000</div><div class="pdesc" style="font-size:10px;">Residential sliding · 2 remotes · Battery backup</div><button class="btn btn-out" style="font-size:11px;padding:5px 10px;width:100%;margin-top:8px;" onclick="toast('📦 Order sent!')">Order</button></div>
+            <div class="pc feat" style="padding:14px;text-align:center;"><div class="pname" style="font-size:14px;">D5 Evo Smart</div><div class="ptag" style="font-size:28px;">R10,000</div><div class="pdesc" style="font-size:10px;">Heavy duty · IOT connectivity · 2 remotes</div><button class="btn btn-o" style="font-size:11px;padding:5px 10px;width:100%;margin-top:8px;" onclick="toast('📦 Order sent!')">Order</button></div>
+          </div>
+          <div style="margin-top:12px;padding:12px;background:var(--surface);border-radius:8px;border:1px solid var(--border);font-size:11px;color:var(--muted);line-height:1.9;">✅ Trade-in on old gate motors<br/>✅ Installation & service maintenance<br/>⚠️ Travelling not included</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PROJECTS ── -->
+  <div class="page" id="pg-projects">
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
+      <div class="stat-card"><div class="stat-lbl">Active</div><div class="stat-val">12</div><div class="stat-chg up">↑ On schedule</div><div class="stat-ico">🏗️</div></div>
+      <div class="stat-card"><div class="stat-lbl">Completed</div><div class="stat-val">847</div><div class="stat-chg up">↑ All time</div><div class="stat-ico">✅</div></div>
+      <div class="stat-card"><div class="stat-lbl">Delayed</div><div class="stat-val">2</div><div class="stat-chg down">↓ Needs attention</div><div class="stat-ico">⚠️</div></div>
+    </div>
+    <div class="card gap">
+      <div class="ch"><div class="ct">Active Projects</div><button class="tb-btn primary" style="font-size:11px;padding:5px 12px;" onclick="openModal('newBooking')">+ New</button></div>
+      <div class="cb">
+        <div style="margin-bottom:18px;"><div class="fb2"><div><div style="font-size:13px;font-weight:600;">Solar Combo 2 — Thabo Nkosi</div><div class="tds" style="margin-top:2px;">Thulamahashe · Started 1 Apr · R28,000</div></div><span class="badge bo">In Progress</span></div><div class="pbar" style="margin-top:10px;"><div class="pfill" style="width:35%"></div></div><div class="tx tm" style="margin-top:5px;">35% — Est. done: 10 Apr 2025</div></div>
+        <div class="divider"></div>
+        <div style="margin:18px 0;"><div class="fb2"><div><div style="font-size:13px;font-weight:600;">CCTV System — Sipho Dlamini</div><div class="tds" style="margin-top:2px;">Bushbuckridge · Started 28 Mar · R12,500</div></div><span class="badge bg">On Track</span></div><div class="pbar" style="margin-top:10px;"><div class="pfill" style="width:72%"></div></div><div class="tx tm" style="margin-top:5px;">72% — Est. done: 5 Apr 2025</div></div>
+        <div class="divider"></div>
+        <div style="margin-top:18px;"><div class="fb2"><div><div style="font-size:13px;font-weight:600;">Plumbing — Rethabile Mokoena</div><div class="tds" style="margin-top:2px;">Graskop · Started 22 Mar · R6,400</div></div><span class="badge br">Delayed</span></div><div class="pbar" style="margin-top:10px;"><div class="pfill red" style="width:20%"></div></div><div class="tx tm" style="margin-top:5px;">20% — Awaiting materials</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PAYMENTS ── -->
+  <div class="page" id="pg-payments">
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
+      <div class="stat-card"><div class="stat-lbl">Received</div><div class="stat-val">R62,700</div><div class="stat-chg up">↑ This month</div><div class="stat-ico">✅</div></div>
+      <div class="stat-card"><div class="stat-lbl">Outstanding</div><div class="stat-val">R21,500</div><div class="stat-chg down">3 invoices</div><div class="stat-ico">⏳</div></div>
+      <div class="stat-card"><div class="stat-lbl">Overdue</div><div class="stat-val">R6,400</div><div class="stat-chg down">1 client</div><div class="stat-ico">🔴</div></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">Payment History</div></div>
+      <table>
+        <thead><tr><th>Client</th><th>Service</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Sipho Dlamini</td><td>CCTV</td><td class="mono to">R8,000</td><td class="tds">EFT</td><td class="mono tx">28 Mar 2025</td><td><span class="badge bg">Received</span></td></tr>
+          <tr><td>Nomsa Khumalo</td><td>Aircon 18K</td><td class="mono to">R13,400</td><td class="tds">Cash</td><td class="mono tx">25 Mar 2025</td><td><span class="badge bg">Received</span></td></tr>
+          <tr><td>Thabo Nkosi</td><td>Solar Combo 2</td><td class="mono to">R14,000</td><td class="tds">EFT</td><td class="mono tx">01 Apr 2025</td><td><span class="badge bo">Deposit</span></td></tr>
+          <tr><td>John Mahlangu</td><td>Gate Motor D5</td><td class="mono to">R10,000</td><td class="tds">Cash</td><td class="mono tx">20 Mar 2025</td><td><span class="badge bg">Received</span></td></tr>
+          <tr><td>Rethabile Mokoena</td><td>Plumbing</td><td class="mono to">R6,400</td><td class="tds">—</td><td class="mono tx">22 Mar 2025</td><td><span class="badge br">Overdue</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── SEO ── -->
+  <div class="page" id="pg-seo">
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><div class="ct">SEO Score</div><span class="badge bo">masterofmasters.co.za</span></div>
+        <div class="cb">
+          <div style="text-align:center;margin-bottom:24px;padding:16px;background:var(--orange-glow);border:1px solid rgba(224,139,0,0.15);border-radius:10px;">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:80px;font-weight:900;color:var(--orange);line-height:1;">64</div>
+            <div class="tm ts">out of 100 — Needs improvement</div>
+            <div class="tx tm" style="margin-top:4px;">Synapse Systems can improve this to 90+</div>
+          </div>
+          <div class="seo-row"><div class="seo-lbl">Page Speed</div><div class="seo-bar"><div class="seo-fill" style="width:48%"></div></div><div class="seo-score">48</div></div>
+          <div class="seo-row"><div class="seo-lbl">Mobile Friendly</div><div class="seo-bar"><div class="seo-fill" style="width:72%"></div></div><div class="seo-score">72</div></div>
+          <div class="seo-row"><div class="seo-lbl">Meta Tags</div><div class="seo-bar"><div class="seo-fill" style="width:55%"></div></div><div class="seo-score">55</div></div>
+          <div class="seo-row"><div class="seo-lbl">Backlinks</div><div class="seo-bar"><div class="seo-fill" style="width:30%"></div></div><div class="seo-score">30</div></div>
+          <div class="seo-row"><div class="seo-lbl">Content Quality</div><div class="seo-bar"><div class="seo-fill" style="width:80%"></div></div><div class="seo-score">80</div></div>
+          <div class="divider"></div>
+          <button class="btn btn-o btn-full" onclick="toast('🔍 SEO audit started!')">🚀 Run Full SEO Audit</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct">Website Traffic</div><span class="badge bg">● Live</span></div>
+        <div class="cb">
+          <div class="g2" style="gap:10px;margin-bottom:18px;">
+            <div class="stat-card" style="padding:13px;"><div class="stat-lbl">Visitors</div><div class="stat-val" style="font-size:28px;">1,240</div><div class="stat-chg up">↑ 22%</div></div>
+            <div class="stat-card" style="padding:13px;"><div class="stat-lbl">Conversions</div><div class="stat-val" style="font-size:28px;">38</div><div class="stat-chg up">↑ 3.1%</div></div>
+          </div>
+          <div class="fl" style="margin-bottom:10px;">Top Traffic Sources</div>
+          <div class="seo-row"><div class="seo-lbl">Google Search</div><div class="seo-bar"><div class="seo-fill" style="width:62%"></div></div><div class="seo-score">62%</div></div>
+          <div class="seo-row"><div class="seo-lbl">WhatsApp Share</div><div class="seo-bar"><div class="seo-fill" style="width:24%"></div></div><div class="seo-score">24%</div></div>
+          <div class="seo-row"><div class="seo-lbl">Facebook</div><div class="seo-bar"><div class="seo-fill" style="width:14%"></div></div><div class="seo-score">14%</div></div>
+          <div class="divider"></div>
+          <div class="fl" style="margin-bottom:8px;">Top Keywords</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <span class="badge bo">solar Bushbuckridge</span>
+            <span class="badge bm">CCTV Thulamahashe</span>
+            <span class="badge bm">electrician Mpumalanga</span>
+            <span class="badge bm">gate motor install</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CONTACT ── -->
+  <div class="page" id="pg-contact">
+    <div class="g65 gap">
+      <div class="card">
+        <div class="ch"><div class="ct">Contact Details</div><span class="badge bg">● Available</span></div>
+        <div class="cb">
+          <div class="citem"><div class="cico">📞</div><div><div class="clbl">Main Phone</div><div class="cval"><a href="tel:+27137731116">+27 13 773 1116</a></div></div></div>
+          <div class="citem"><div class="cico">📱</div><div><div class="clbl">Mobile / WhatsApp</div><div class="cval"><a href="https://wa.me/27820649768" target="_blank">082 064 9768</a></div></div></div>
+          <div class="citem"><div class="cico">📧</div><div><div class="clbl">Admin Email</div><div class="cval"><a href="mailto:admin@masterofmasters.co.za">admin@masterofmasters.co.za</a></div></div></div>
+          <div class="citem"><div class="cico">📨</div><div><div class="clbl">Reception Email</div><div class="cval"><a href="mailto:reception@masterofmasters.co.za">reception@masterofmasters.co.za</a></div></div></div>
+          <div class="citem"><div class="cico">📍</div><div><div class="clbl">Address</div><div class="cval">Next to JZ Motor Spares, Rolle Road<br/>Thulamahashe-B, 1365 · Mpumalanga</div></div></div>
+          <div class="citem"><div class="cico">🌐</div><div><div class="clbl">Website</div><div class="cval"><a href="https://www.masterofmasters.co.za" target="_blank">www.masterofmasters.co.za</a></div></div></div>
+          <div class="divider"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="tel:+27137731116" class="btn btn-out" style="font-size:12px;text-decoration:none;">📞 Call</a>
+            <a href="https://wa.me/27820649768" target="_blank" class="btn btn-o" style="font-size:12px;text-decoration:none;">💬 WhatsApp</a>
+            <a href="mailto:admin@masterofmasters.co.za" class="btn btn-out" style="font-size:12px;text-decoration:none;">📧 Email</a>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card">
+          <div class="ch"><div class="ct">Credentials</div></div>
+          <div class="cb">
+            <div class="citem" style="padding:10px 0;"><div class="cico" style="font-size:13px;">🏆</div><div><div class="clbl">OFO Code</div><div class="cval mono">671101</div></div></div>
+            <div class="citem" style="padding:10px 0;"><div class="cico" style="font-size:13px;">📜</div><div><div class="clbl">SAQA Qualification ID</div><div class="cval mono">91761</div></div></div>
+            <div class="citem" style="padding:10px 0;border-bottom:none;"><div class="cico" style="font-size:13px;">✅</div><div><div class="clbl">COC Issuer</div><div class="cval">Certificate of Compliance — all qualifying electrical work</div></div></div>
+          </div>
+        </div>
+        <div class="card" style="overflow:hidden;">
+          <div class="g2" style="padding:0;">
+            <div class="shl" style="border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:16px;"><div class="sbig" style="font-size:38px;">10+</div><div class="ssub">Yrs Exp.</div></div>
+            <div class="shl" style="border-bottom:1px solid var(--border);padding:16px;"><div class="sbig" style="font-size:38px;">1K+</div><div class="ssub">Jobs Done</div></div>
+            <div class="shl" style="border-right:1px solid var(--border);padding:16px;"><div class="sbig" style="font-size:38px;">100%</div><div class="ssub">Happy</div></div>
+            <div class="shl" style="padding:16px;"><div class="sbig" style="font-size:38px;">COC</div><div class="ssub">Certified</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SETTINGS ── -->
+  <div class="page" id="pg-settings">
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><div class="ct">Business Info</div></div>
+        <div class="cb">
+          <div class="fg"><label class="fl">Business Name</label><input class="fi" value="Master of Masters General Construction (Pty) Ltd"/></div>
+          <div class="fg"><label class="fl">Phone</label><input class="fi" value="+27 13 773 1116"/></div>
+          <div class="fg"><label class="fl">WhatsApp</label><input class="fi" value="082 064 9768"/></div>
+          <div class="fg"><label class="fl">Admin Email</label><input class="fi" value="admin@masterofmasters.co.za"/></div>
+          <div class="fg"><label class="fl">Website</label><input class="fi" value="www.masterofmasters.co.za"/></div>
+          <div class="fg"><label class="fl">OFO Code</label><input class="fi" value="671101" readonly/></div>
+          <div class="fg"><label class="fl">SAQA ID</label><input class="fi" value="91761" readonly/></div>
+          <button class="btn btn-o" onclick="toast('✅ Settings saved.')">Save Changes</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct">Notifications</div></div>
+        <div class="cb">
+          <div class="fl" style="margin-bottom:12px;">Auto WhatsApp alerts for:</div>
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;"><input type="checkbox" checked style="accent-color:var(--orange);width:14px;height:14px;"/> New booking received</label>
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;"><input type="checkbox" checked style="accent-color:var(--orange);width:14px;height:14px;"/> Quote accepted</label>
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;"><input type="checkbox" checked style="accent-color:var(--orange);width:14px;height:14px;"/> Payment received</label>
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;"><input type="checkbox" style="accent-color:var(--orange);width:14px;height:14px;"/> Overdue invoice reminder</label>
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;"><input type="checkbox" checked style="accent-color:var(--orange);width:14px;height:14px;"/> Project status update</label>
+          </div>
+          <div class="divider"></div>
+          <button class="btn btn-o" onclick="toast('✅ Preferences saved.')">Save Preferences</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- ADMIN MODALS -->
+<div class="modal-overlay" id="modal-newBooking">
+  <div class="modal"><div class="mh"><div class="mt2">New Booking</div><button class="mc" onclick="closeModal('newBooking')">✕</button></div>
+  <div class="mb">
+    <div class="fr"><div class="fg"><label class="fl">Client Name</label><input class="fi" placeholder="Full name"/></div><div class="fg"><label class="fl">Phone</label><input class="fi" placeholder="+27…"/></div></div>
+    <div class="fg"><label class="fl">Service</label><select class="fs"><option>Solar Installation</option><option>Aircon Installation</option><option>CCTV / Security</option><option>Electrical</option><option>Plumbing</option><option>Gate Motor</option><option>Refrigeration</option><option>Building</option><option>Renovation</option></select></div>
+    <div class="fr"><div class="fg"><label class="fl">Date</label><input class="fi" type="date"/></div><div class="fg"><label class="fl">Location</label><input class="fi" placeholder="Town / Area"/></div></div>
+    <div class="fg"><label class="fl">Notes</label><textarea class="fta" placeholder="Describe the job…"></textarea></div>
+    <div class="btn-row"><button class="btn btn-out" onclick="closeModal('newBooking')">Cancel</button><button class="btn btn-o" onclick="addBooking()">✅ Confirm Booking</button></div>
+  </div></div>
+</div>
+<div class="modal-overlay" id="modal-updateStatus">
+  <div class="modal"><div class="mh"><div class="mt2">Update Status</div><button class="mc" onclick="closeModal('updateStatus')">✕</button></div>
+  <div class="mb">
+    <div class="fg"><label class="fl">New Status</label><select class="fs"><option>Pending</option><option>Active</option><option>Completed</option><option>Overdue</option><option>Cancelled</option></select></div>
+    <div class="fg"><label class="fl">Note</label><textarea class="fta" placeholder="Add a note…"></textarea></div>
+    <div class="btn-row"><button class="btn btn-out" onclick="closeModal('updateStatus')">Cancel</button><button class="btn btn-o" onclick="closeModal('updateStatus');toast('✅ Status updated.')">Save</button></div>
+  </div></div>
+</div>
+<div class="modal-overlay" id="modal-sendQuote">
+  <div class="modal"><div class="mh"><div class="mt2">Send Quote</div><button class="mc" onclick="closeModal('sendQuote')">✕</button></div>
+  <div class="mb">
+    <div class="fg"><label class="fl">Send via</label><select class="fs"><option>WhatsApp</option><option>Email</option><option>Both</option></select></div>
+    <div class="fg"><label class="fl">Contact</label><input class="fi" placeholder="Number or email…"/></div>
+    <div class="fg"><label class="fl">Message</label><textarea class="fta">Hi! Please find your quote from Master of Masters. We are COC certified (OFO 671101). Valid 7 days. Call 082 064 9768.</textarea></div>
+    <div class="btn-row"><button class="btn btn-out" onclick="closeModal('sendQuote')">Cancel</button><button class="btn btn-o" onclick="closeModal('sendQuote');toast('📤 Quote sent!')">Send Now</button></div>
+  </div></div>
+</div>
+
+<a class="wa-float" href="https://wa.me/27820649768" target="_blank">💬</a>
+</div><!-- /adminSystem -->
+
+<!-- ════════════════════════════════════════
+     CLIENT PORTAL AUTH
+════════════════════════════════════════ -->
+<div id="authScreen" style="display:none;">
+  <div class="auth-left">
+    <div style="margin-bottom:28px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+        <div style="width:44px;height:44px;background:var(--orange);border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:900;color:var(--black);box-shadow:0 4px 16px rgba(224,139,0,0.3);">MM</div>
+        <div><div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;color:var(--white);">Master of <span style="color:var(--orange);">Masters</span></div><div style="font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;">General Construction</div></div>
+      </div>
+      <div class="auth-headline">Your <span>Jobs.</span><br/>Your <span>Quotes.</span><br/>Your <span>Portal.</span></div>
+      <div class="auth-subdesc">Register or log in to track your bookings, view quotes, check job progress, and communicate directly with our team.</div>
+    </div>
+    <div class="auth-feat">
+      <div class="afeat"><div class="afeat-dot">📅</div><div class="afeat-txt"><strong>Book services</strong> online — solar, aircon, electrical & more</div></div>
+      <div class="afeat"><div class="afeat-dot">📊</div><div class="afeat-txt"><strong>Track your job</strong> progress in real time</div></div>
+      <div class="afeat"><div class="afeat-dot">📋</div><div class="afeat-txt"><strong>View & accept quotes</strong> from our team</div></div>
+      <div class="afeat"><div class="afeat-dot">💳</div><div class="afeat-txt"><strong>Payment history</strong> — all invoices in one place</div></div>
+      <div class="afeat"><div class="afeat-dot">💬</div><div class="afeat-txt"><strong>Direct WhatsApp</strong> line to our team</div></div>
+    </div>
+    <div style="margin-top:28px;padding-top:20px;border-top:1px solid var(--border);">
+      <button class="btn btn-out" style="font-size:11px;" onclick="backToMode()">← Back to Home</button>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchTab('register')">Create Account</button>
+    </div>
+    <div class="aform active" id="formLogin">
+      <div class="afttl">Welcome Back</div>
+      <div class="afsub">Sign in to your Master of Masters client portal.</div>
+      <div class="fg"><label class="fl">Email Address</label><input class="fi" type="email" id="loginEmail" placeholder="your@email.com"/></div>
+      <div class="fg"><label class="fl">Password</label><input class="fi" type="password" id="loginPassword" placeholder="Enter your password"/></div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><a href="#" style="font-size:12px;color:var(--orange);text-decoration:none;" onclick="toast('📧 Password reset link sent!')">Forgot password?</a></div>
+      <button class="btn-auth" onclick="handleLogin()">SIGN IN →</button>
+      <div class="auth-div"><span>or continue with</span></div>
+      <button class="wa-btn" onclick="handleWALogin()"><span style="font-size:18px;">💬</span> Continue with WhatsApp</button>
+      <div class="auth-foot">No account? <a onclick="switchTab('register')">Create one free</a></div>
+    </div>
+    <div class="aform" id="formRegister">
+      <div class="afttl">Create Account</div>
+      <div class="afsub">Join the Master of Masters client portal — free.</div>
+      <div class="fr">
+        <div class="fg"><label class="fl">First Name</label><input class="fi" id="regFirst" placeholder="First name"/></div>
+        <div class="fg"><label class="fl">Last Name</label><input class="fi" id="regLast" placeholder="Last name"/></div>
+      </div>
+      <div class="fg"><label class="fl">Email</label><input class="fi" type="email" id="regEmail" placeholder="your@email.com"/></div>
+      <div class="fg"><label class="fl">Phone / WhatsApp</label><input class="fi" id="regPhone" placeholder="+27…"/></div>
+      <div class="fg"><label class="fl">Location</label><input class="fi" id="regLocation" placeholder="Town / Area (e.g. Thulamahashe)"/></div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Password</label><input class="fi" type="password" id="regPass" placeholder="Create password"/></div>
+        <div class="fg"><label class="fl">Confirm</label><input class="fi" type="password" id="regPass2" placeholder="Repeat password"/></div>
+      </div>
+      <button class="btn-auth" onclick="handleRegister()">CREATE ACCOUNT →</button>
+      <div class="auth-div"><span>or</span></div>
+      <button class="wa-btn" onclick="handleWALogin()"><span style="font-size:18px;">💬</span> Sign up with WhatsApp</button>
+      <div class="auth-foot">Have an account? <a onclick="switchTab('login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     CLIENT PORTAL DASHBOARD
+════════════════════════════════════════ -->
+<div id="portalScreen" style="display:none;">
+  <div class="ph">
+    <div class="pbrand">
+      <div class="plogo">MM</div>
+      <div><div class="pname">Master of <span>Masters</span></div></div>
+      <span class="pbadge">Client Portal</span>
+    </div>
+    <div class="puinfo">
+      <div style="text-align:right;"><div class="puname" id="portalName">—</div><div class="purole">Verified Client</div></div>
+      <div class="pav" id="portalInitials">?</div>
+      <button class="btn-lo" onclick="handleLogout()">Sign Out</button>
+    </div>
+  </div>
+  <div class="pnav">
+    <div class="pnav-item active" onclick="showPP('overview',this)">📊 Overview</div>
+    <div class="pnav-item" onclick="showPP('mybookings',this)">📅 My Bookings</div>
+    <div class="pnav-item" onclick="showPP('myquotes',this)">📋 My Quotes</div>
+    <div class="pnav-item" onclick="showPP('bookservice',this)">➕ Book a Service</div>
+    <div class="pnav-item" onclick="showPP('ppayments',this)">💳 Payments</div>
+    <div class="pnav-item" onclick="showPP('pnotifs',this)">🔔 Notifications <span style="background:var(--orange);color:var(--black);font-size:9px;font-weight:700;border-radius:20px;padding:1px 5px;margin-left:4px;">3</span></div>
+    <div class="pnav-item" onclick="showPP('pprofile',this)">👤 Profile</div>
+  </div>
+  <div class="pcontent">
+
+    <!-- OVERVIEW -->
+    <div class="pp active" id="pp-overview">
+      <div class="pwelcome">
+        <div><div class="pwg">Good day, <span id="welcomeName">Client</span> 👋</div><div class="pwsub">Here's a summary of your activity with Master of Masters.</div></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="https://wa.me/27820649768" target="_blank" style="padding:9px 18px;border-radius:8px;background:rgba(37,211,102,0.1);border:1px solid rgba(37,211,102,0.3);color:#25d366;font-size:12px;font-weight:700;text-decoration:none;transition:background .2s;" onmouseover="this.style.background='rgba(37,211,102,0.18)'" onmouseout="this.style.background='rgba(37,211,102,0.1)'">💬 WhatsApp Us</a>
+          <button style="padding:9px 18px;border-radius:8px;background:var(--orange);border:none;color:var(--black);font-size:12px;font-weight:700;cursor:pointer;transition:background .2s;" onclick="showPP('bookservice',document.querySelectorAll('.pnav-item')[3])">+ Book Now</button>
+        </div>
+      </div>
+      <div class="pg3" style="margin-bottom:18px;">
+        <div class="pstat"><div class="pslbl">Active Jobs</div><div class="psval">2</div><div class="pssub">In progress</div><div class="psico">🏗️</div></div>
+        <div class="pstat"><div class="pslbl">Pending Quotes</div><div class="psval">1</div><div class="pssub">Awaiting response</div><div class="psico">📋</div></div>
+        <div class="pstat"><div class="pslbl">Total Spent</div><div class="psval">R41,500</div><div class="pssub">All services</div><div class="psico">💳</div></div>
+      </div>
+      <div class="pg2">
+        <div class="pcard">
+          <div class="pch"><div class="pct">Active Jobs</div><span class="badge bg">● Live</span></div>
+          <div class="pcb">
+            <div style="margin-bottom:16px;"><div class="fb2"><div><div style="font-size:13px;font-weight:600;">Solar Combo 2 Installation</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Ref: MOM-2025-041 · Started 1 Apr</div></div><span class="badge bo">In Progress</span></div><div class="pbar" style="margin-top:10px;"><div class="pfill" style="width:35%"></div></div><div style="font-size:11px;color:var(--muted);margin-top:5px;">35% — Est. done: 10 Apr 2025</div></div>
+            <div class="divider"></div>
+            <div><div class="fb2"><div><div style="font-size:13px;font-weight:600;">Electrical COC Inspection</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Ref: MOM-2025-039 · Scheduled 8 Apr</div></div><span class="badge bb">Scheduled</span></div><div class="pbar" style="margin-top:10px;"><div class="pfill" style="width:0%"></div></div><div style="font-size:11px;color:var(--muted);margin-top:5px;">Awaiting site visit</div></div>
+          </div>
+        </div>
+        <div class="pcard">
+          <div class="pch"><div class="pct">Recent Activity</div></div>
+          <div class="pcb">
+            <div class="tl">
+              <div class="tli"><div class="tldot tlo"></div><div class="tltitle">Solar installation started</div><div class="tlsub">Team arrived on site — Thulamahashe</div><div class="tltime">01 Apr 2025 · 08:30</div></div>
+              <div class="tli"><div class="tldot tlo"></div><div class="tltitle">Quote accepted — R28,000</div><div class="tlsub">Solar Combo 2 — 48V 5KW system</div><div class="tltime">28 Mar 2025 · 14:12</div></div>
+              <div class="tli"><div class="tldot tlb"></div><div class="tltitle">Deposit received — R14,000</div><div class="tlsub">EFT payment confirmed</div><div class="tltime">26 Mar 2025 · 11:05</div></div>
+              <div class="tli"><div class="tldot tlm"></div><div class="tltitle">Account created</div><div class="tlsub">Welcome to Master of Masters portal</div><div class="tltime">20 Mar 2025</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MY BOOKINGS -->
+    <div class="pp" id="pp-mybookings">
+      <div class="pcard">
+        <div class="pch"><div class="pct">My Bookings</div><span class="badge bo">3 Total</span></div>
+        <table>
+          <thead><tr><th>Ref</th><th>Service</th><th>Date</th><th>Value</th><th>Progress</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="tds mono">MOM-2025-041</td><td>Solar Combo 2<div class="tds">48V 5KW Off Grid</div></td><td class="tds">01 Apr 2025</td><td class="mono to">R28,000</td><td style="width:100px;"><div class="pbar"><div class="pfill" style="width:35%"></div></div><div class="tds" style="margin-top:3px;">35%</div></td><td><span class="badge bo">In Progress</span></td></tr>
+            <tr><td class="tds mono">MOM-2025-039</td><td>Electrical COC<div class="tds">House wiring inspection</div></td><td class="tds">08 Apr 2025</td><td class="mono to">R4,500</td><td style="width:100px;"><div class="pbar"><div class="pfill" style="width:0%"></div></div><div class="tds" style="margin-top:3px;">Scheduled</div></td><td><span class="badge bb">Scheduled</span></td></tr>
+            <tr><td class="tds mono">MOM-2025-021</td><td>Aircon 18,000 BTU<div class="tds">Kelona Inverter install</div></td><td class="tds">25 Mar 2025</td><td class="mono to">R13,400</td><td style="width:100px;"><div class="pbar"><div class="pfill green" style="width:100%"></div></div><div class="tds" style="margin-top:3px;color:var(--green);">Complete ✓</div></td><td><span class="badge bg">Completed</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MY QUOTES -->
+    <div class="pp" id="pp-myquotes">
+      <div class="pcard" style="margin-bottom:14px;">
+        <div class="pch"><div class="pct">Pending Quotes</div><span class="badge bo">Action Required</span></div>
+        <div class="pcb">
+          <div style="background:var(--card-alt);border:1px solid var(--orange-dim);border-radius:10px;padding:18px;">
+            <div class="fb2" style="flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+              <div><div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;">Electrical COC — House Wiring</div><div class="tds" style="margin-top:3px;">Quote #QT-2025-019 · Sent 28 Mar · Valid 7 days</div></div>
+              <span class="badge bo">Awaiting Response</span>
+            </div>
+            <div style="background:var(--orange-glow);border:1px solid rgba(224,139,0,0.18);border-radius:8px;padding:14px;">
+              <div class="fb2" style="padding:5px 0;font-size:13px;border-bottom:1px solid rgba(224,139,0,0.1);"><span class="tm">Labour charge</span><span>R2,500</span></div>
+              <div class="fb2" style="padding:5px 0;font-size:13px;border-bottom:1px solid rgba(224,139,0,0.1);"><span class="tm">Materials & cable</span><span>R1,200</span></div>
+              <div class="fb2" style="padding:5px 0;font-size:13px;border-bottom:1px solid rgba(224,139,0,0.1);"><span class="tm">COC Certificate</span><span>R500</span></div>
+              <div class="fb2" style="padding:5px 0;font-size:13px;border-bottom:1px solid rgba(224,139,0,0.1);"><span class="tm">Inspection report</span><span>R300</span></div>
+              <div class="fb2" style="padding:8px 0 2px;"><span style="font-weight:700;">Total (VAT incl.)</span><span style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;color:var(--orange);">R4,500</span></div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+              <button class="btn btn-o" onclick="toast('✅ Quote accepted! We will contact you to confirm.')">✅ Accept Quote</button>
+              <button class="btn btn-out" onclick="toast('💬 Change request sent to team.')">💬 Request Changes</button>
+              <button class="btn btn-out" style="color:var(--red);border-color:rgba(231,76,60,0.3);" onclick="toast('❌ Quote declined.')">Decline</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="pch"><div class="pct">Past Quotes</div></div>
+        <table>
+          <thead><tr><th>Quote #</th><th>Description</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="tds mono">QT-2025-012</td><td>Solar Combo 2 — 48V 5KW System</td><td class="mono to">R28,000</td><td class="tds">20 Mar 2025</td><td><span class="badge bg">Accepted</span></td></tr>
+            <tr><td class="tds mono">QT-2025-008</td><td>Kelona Aircon 18,000 BTU</td><td class="mono to">R13,400</td><td class="tds">10 Mar 2025</td><td><span class="badge bg">Accepted</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BOOK A SERVICE -->
+    <div class="pp" id="pp-bookservice">
+      <div class="pg2">
+        <div class="pcard">
+          <div class="pch"><div class="pct">Book a Service</div></div>
+          <div class="pcb">
+            <div class="fg"><label class="fl">Service Required</label>
+              <select class="fs" id="bsService" onchange="updateSvcPrice()">
+                <option value="0">— Select a service —</option>
+                <option value="30000">Solar Installation — From R30,000</option>
+                <option value="13400">Aircon Installation — From R10,400</option>
+                <option value="12500">CCTV / Security System — From R8,000</option>
+                <option value="1500">Electrical / House Wiring — From R1,500</option>
+                <option value="800">Plumbing — From R800</option>
+                <option value="8000">Gate Motor — From R8,000</option>
+                <option value="600">Refrigeration — From R600</option>
+                <option value="0">Building Construction — Custom Quote</option>
+                <option value="2000">Painting & Partitions — From R2,000</option>
+                <option value="850">Aircon Maintenance — R850</option>
+              </select>
+            </div>
+            <div class="fr">
+              <div class="fg"><label class="fl">Preferred Date</label><input class="fi" type="date"/></div>
+              <div class="fg"><label class="fl">Preferred Time</label><select class="fs"><option>08:00–10:00</option><option>10:00–12:00</option><option>12:00–14:00</option><option>14:00–16:00</option></select></div>
+            </div>
+            <div class="fg"><label class="fl">Site Address</label><input class="fi" placeholder="Where must the team come?"/></div>
+            <div class="fg"><label class="fl">Job Description</label><textarea class="fta" placeholder="Describe what you need done…"></textarea></div>
+            <div id="svcPriceNote" style="display:none;background:var(--orange-glow);border:1px solid rgba(224,139,0,0.18);border-radius:8px;padding:14px;margin-bottom:14px;">
+              <div style="font-size:11px;color:var(--muted);">Estimated starting price:</div>
+              <div style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;color:var(--orange);" id="svcPriceDisplay">—</div>
+              <div style="font-size:10px;color:var(--muted);margin-top:3px;">Final price confirmed after site inspection. Travelling not included.</div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button class="btn btn-o" style="flex:1;" onclick="submitBooking()">📅 Submit Booking</button>
+              <a href="https://wa.me/27820649768" target="_blank" style="padding:10px 14px;border-radius:8px;border:1px solid rgba(37,211,102,0.3);background:rgba(37,211,102,0.08);color:#25d366;font-weight:700;font-size:13px;text-decoration:none;display:flex;align-items:center;">💬</a>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="pcard">
+            <div class="pch"><div class="pct">Contact Us</div></div>
+            <div class="pcb">
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <a href="tel:+27137731116" style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--card-alt);border-radius:8px;border:1px solid var(--border);text-decoration:none;transition:border-color .2s;" onmouseover="this.style.borderColor='var(--border-l)'" onmouseout="this.style.borderColor='var(--border)'"><span style="font-size:18px;">📞</span><div><div style="font-size:12px;font-weight:600;color:var(--white);">+27 13 773 1116</div><div style="font-size:10px;color:var(--muted);">Office line</div></div></a>
+                <a href="https://wa.me/27820649768" target="_blank" style="display:flex;align-items:center;gap:10px;padding:10px;background:rgba(37,211,102,0.07);border-radius:8px;border:1px solid rgba(37,211,102,0.3);text-decoration:none;"><span style="font-size:18px;">💬</span><div><div style="font-size:12px;font-weight:600;color:#25d366;">082 064 9768</div><div style="font-size:10px;color:var(--muted);">WhatsApp direct</div></div></a>
+                <a href="mailto:admin@masterofmasters.co.za" style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--card-alt);border-radius:8px;border:1px solid var(--border);text-decoration:none;"><span style="font-size:18px;">📧</span><div><div style="font-size:12px;font-weight:600;color:var(--white);">admin@masterofmasters.co.za</div><div style="font-size:10px;color:var(--muted);">Email us</div></div></a>
+              </div>
+            </div>
+          </div>
+          <div class="pcard">
+            <div class="pch"><div class="pct">Our Credentials</div></div>
+            <div class="pcb" style="font-size:12px;color:var(--muted);line-height:2;">
+              🏆 <strong style="color:var(--white);">Est. 2011</strong> — 10+ years experience<br/>
+              📜 <strong style="color:var(--white);">OFO Code:</strong> 671101<br/>
+              📋 <strong style="color:var(--white);">SAQA ID:</strong> 91761<br/>
+              ✅ <strong style="color:var(--white);">COC Issuer</strong> — Certificate of Compliance<br/>
+              📍 <strong style="color:var(--white);">Location:</strong> Thulamahashe, Mpumalanga
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PORTAL PAYMENTS -->
+    <div class="pp" id="pp-ppayments">
+      <div class="pg3" style="margin-bottom:18px;">
+        <div class="pstat"><div class="pslbl">Total Paid</div><div class="psval">R41,500</div><div class="pssub">All jobs</div><div class="psico">✅</div></div>
+        <div class="pstat"><div class="pslbl">Outstanding</div><div class="psval">R18,500</div><div class="pssub">Balance due</div><div class="psico">⏳</div></div>
+        <div class="pstat"><div class="pslbl">Next Payment</div><div class="psval">R14,000</div><div class="pssub">Solar — 10 Apr</div><div class="psico">📅</div></div>
+      </div>
+      <div class="pcard">
+        <div class="pch"><div class="pct">Payment History</div></div>
+        <table>
+          <thead><tr><th>Reference</th><th>Description</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="tds mono">PAY-041-DEP</td><td>Solar Install — Deposit</td><td class="mono to">R14,000</td><td class="tds">EFT</td><td class="tds">26 Mar 2025</td><td><span class="badge bg">Confirmed</span></td></tr>
+            <tr><td class="tds mono">PAY-021-FULL</td><td>Aircon 18K BTU — Full</td><td class="mono to">R13,400</td><td class="tds">Cash</td><td class="tds">25 Mar 2025</td><td><span class="badge bg">Confirmed</span></td></tr>
+            <tr><td class="tds mono">PAY-041-BAL</td><td>Solar Install — Balance</td><td class="mono to">R14,000</td><td class="tds">—</td><td class="tds">Due: 10 Apr</td><td><span class="badge bo">Pending</span></td></tr>
+            <tr><td class="tds mono">PAY-039-FULL</td><td>Electrical COC</td><td class="mono to">R4,500</td><td class="tds">—</td><td class="tds">Due: 8 Apr</td><td><span class="badge bb">Scheduled</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="pp" id="pp-pnotifs">
+      <div class="pcard">
+        <div class="pch"><div class="pct">Notifications</div><span class="badge bo">3 Unread</span></div>
+        <div class="pcb">
+          <div class="ni unread"><div class="ni-ico">📋</div><div><div class="ni-title">New Quote Ready — Electrical COC</div><div class="ni-body">Master of Masters sent you a quote of R4,500 for your electrical compliance certificate. Please review and respond.</div><div class="ni-time">28 Mar 2025 · 14:30</div></div></div>
+          <div class="ni unread"><div class="ni-ico">🏗️</div><div><div class="ni-title">Job Update — Solar Installation Started</div><div class="ni-body">Your Solar Combo 2 installation has begun. The team is on site at Thulamahashe. Estimated completion: 10 April 2025.</div><div class="ni-time">01 Apr 2025 · 08:45</div></div></div>
+          <div class="ni unread"><div class="ni-ico">💳</div><div><div class="ni-title">Payment Reminder — R14,000 Balance Due</div><div class="ni-body">The remaining balance for your solar installation is due upon completion, estimated 10 April 2025.</div><div class="ni-time">05 Apr 2025 · 09:00</div></div></div>
+          <div class="ni"><div class="ni-ico">✅</div><div><div class="ni-title">Aircon Installation Completed</div><div class="ni-body">Your Kelona 18,000 BTU aircon has been successfully installed and tested. Full payment of R13,400 confirmed.</div><div class="ni-time">25 Mar 2025 · 16:20</div></div></div>
+          <div class="ni"><div class="ni-ico">👋</div><div><div class="ni-title">Welcome to the Client Portal!</div><div class="ni-body">Your account has been set up. Book services, track jobs, view quotes and manage payments all in one place.</div><div class="ni-time">20 Mar 2025 · 10:00</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="pp" id="pp-pprofile">
+      <div class="pg2">
+        <div class="pcard">
+          <div class="pch"><div class="pct">My Profile</div></div>
+          <div class="pcb">
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;">
+              <div id="profileAv" style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange-dim));display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;color:var(--black);box-shadow:0 4px 16px rgba(224,139,0,0.3);">?</div>
+              <div><div id="profileFullName" style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;">—</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Verified Client · Member since Mar 2025</div></div>
+            </div>
+            <div class="fg"><label class="fl">First Name</label><input class="fi" id="profileFirst"/></div>
+            <div class="fg"><label class="fl">Last Name</label><input class="fi" id="profileLast"/></div>
+            <div class="fg"><label class="fl">Email</label><input class="fi" id="profileEmail" type="email"/></div>
+            <div class="fg"><label class="fl">Phone / WhatsApp</label><input class="fi" id="profilePhone"/></div>
+            <div class="fg"><label class="fl">Location</label><input class="fi" id="profileLoc"/></div>
+            <button class="btn btn-o" onclick="saveProfile()" style="margin-top:4px;">Save Changes</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="pcard">
+            <div class="pch"><div class="pct">Change Password</div></div>
+            <div class="pcb">
+              <div class="fg"><label class="fl">Current Password</label><input class="fi" type="password" placeholder="Current password"/></div>
+              <div class="fg"><label class="fl">New Password</label><input class="fi" type="password" placeholder="New password"/></div>
+              <div class="fg"><label class="fl">Confirm New</label><input class="fi" type="password" placeholder="Repeat new password"/></div>
+              <button class="btn btn-o" onclick="toast('✅ Password updated.')">Update Password</button>
+            </div>
+          </div>
+          <div class="pcard">
+            <div class="pch"><div class="pct">Notification Prefs</div></div>
+            <div class="pcb" style="display:flex;flex-direction:column;gap:11px;font-size:13px;">
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;"><input type="checkbox" checked style="accent-color:var(--orange);width:14px;height:14px;"/> WhatsApp job updates</label>
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;"><input type="checkbox" checked style="accent-color:var(--orange);width:14px;height:14px;"/> Email for new quotes</label>
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;"><input type="checkbox" checked style="accent-color:var(--orange);width:14px;height:14px;"/> Payment reminders</label>
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;"><input type="checkbox" style="accent-color:var(--orange);width:14px;height:14px;"/> Promotional offers</label>
+              <div class="divider"></div>
+              <button class="btn btn-o" style="align-self:flex-start;" onclick="toast('✅ Preferences saved.')">Save</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /pcontent -->
+</div><!-- /portalScreen -->
+
+<!-- GLOBAL TOAST -->
+<div id="toast"></div>
+
+<a class="wa-float" href="https://wa.me/27820649768" target="_blank" id="waBtn" style="display:none;">💬</a>
+
+<script>
+// ══ STATE ══
+let currentUser = null;
+const users = {};
+const pageTitles = {dashboard:'DASHBOARD',bookings:'BOOKINGS',clients:'CLIENTS',quotes:'QUOTE BUILDER',services:'OUR SERVICES',products:'PRODUCTS & PRICING',projects:'PROJECTS',payments:'PAYMENTS',seo:'SEO & ANALYTICS',contact:'CONTACT INFO',settings:'SETTINGS'};
+
+// ══ MODE ══
+function enterAdmin(){
+  document.getElementById('modeScreen').style.display='none';
+  document.getElementById('adminSystem').style.display='block';
+  document.getElementById('waBtn').style.display='flex';
+  animateBars();
+}
+function enterPortalAuth(){
+  document.getElementById('modeScreen').style.display='none';
+  document.getElementById('adminSystem').style.display='none';
+  document.getElementById('authScreen').style.display='flex';
+  document.getElementById('portalScreen').style.display='none';
+  document.getElementById('waBtn').style.display='flex';
+}
+function backToMode(){
+  document.getElementById('modeScreen').style.display='flex';
+  document.getElementById('adminSystem').style.display='none';
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('portalScreen').style.display='none';
+  document.getElementById('waBtn').style.display='none';
+}
+
+// ══ ADMIN NAV ══
+function showPage(id, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pg = document.getElementById('pg-'+id);
+  if(pg) pg.classList.add('active');
+  if(el) el.classList.add('active');
+  document.getElementById('pageTitle').textContent = pageTitles[id]||id.toUpperCase();
+  if(window.innerWidth<=900) closeSidebar();
+  animateBars();
+}
+
+// ══ SIDEBAR ══
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('visible');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('visible');
+}
+
+// ══ MODALS ══
+function openModal(id){ document.getElementById('modal-'+id).classList.add('open'); document.body.style.overflow='hidden'; }
+function closeModal(id){ document.getElementById('modal-'+id).classList.remove('open'); document.body.style.overflow=''; }
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('.modal-overlay').forEach(o=>{
+    o.addEventListener('click',e=>{ if(e.target===o){ o.classList.remove('open'); document.body.style.overflow=''; }});
+  });
+  animateBars();
+});
+
+// ══ QUOTE CALC ══
+const qPrices=[3500,8200,1200,2000,1500];
+function calcQuote(){
+  const checks=document.querySelectorAll('.qchk');
+  let total=0;
+  checks.forEach((c,i)=>{ if(c.checked&&qPrices[i]) total+=qPrices[i]; });
+  const el=document.getElementById('quoteTotalDisplay');
+  if(el) el.textContent='R '+total.toLocaleString('en-ZA');
+}
+
+// ══ TABLE SEARCH ══
+function filterTable(input, tableId){
+  const q = input.value.toLowerCase();
+  const rows = document.querySelectorAll('#'+tableId+' tbody tr');
+  rows.forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+// ══ ACTIONS ══
+function addBooking(){ closeModal('newBooking'); toast('✅ Booking confirmed! Client will be contacted.'); }
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show';
+  setTimeout(()=>t.className='',3500);
+}
+
+// ══ PROGRESS ANIM ══
+function animateBars(){
+  setTimeout(()=>{
+    document.querySelectorAll('.pfill,.pbar .pfill').forEach(el=>{
+      const w=el.style.width; el.style.width='0';
+      requestAnimationFrame(()=>{ setTimeout(()=>el.style.width=w, 80); });
+    });
+  },100);
+}
+
+// ══ PORTAL AUTH ══
+function switchTab(tab){
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>{ t.classList.toggle('active',['login','register'][i]===tab); });
+  document.getElementById('formLogin').classList.toggle('active',tab==='login');
+  document.getElementById('formRegister').classList.toggle('active',tab==='register');
+}
+function handleLogin(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const pass=document.getElementById('loginPassword').value;
+  if(!email||!pass){ toast('⚠️ Please enter your email and password.'); return; }
+  if(users[email]){
+    if(users[email].password!==pass){ toast('❌ Incorrect password.'); return; }
+    currentUser=users[email];
+  } else {
+    currentUser={ firstName:email.split('@')[0], lastName:'', email, phone:'', location:'', password:pass };
+  }
+  enterPortalDash();
+}
+function handleRegister(){
+  const first=document.getElementById('regFirst').value.trim();
+  const last=document.getElementById('regLast').value.trim();
+  const email=document.getElementById('regEmail').value.trim();
+  const phone=document.getElementById('regPhone').value.trim();
+  const location=document.getElementById('regLocation').value.trim();
+  const pass=document.getElementById('regPass').value;
+  const pass2=document.getElementById('regPass2').value;
+  if(!first||!email||!pass){ toast('⚠️ Please fill in all required fields.'); return; }
+  if(pass!==pass2){ toast('❌ Passwords do not match.'); return; }
+  if(pass.length<6){ toast('⚠️ Password must be at least 6 characters.'); return; }
+  currentUser={ firstName:first, lastName:last, email, phone, location, password:pass };
+  users[email]=currentUser;
+  toast('✅ Account created! Welcome.');
+  setTimeout(enterPortalDash,1000);
+}
+function handleWALogin(){
+  currentUser={ firstName:'WhatsApp', lastName:'Client', email:'wa@client.com', phone:'082 064 9768', location:'Thulamahashe', password:'' };
+  toast('💬 WhatsApp verification sent!');
+  setTimeout(enterPortalDash,1200);
+}
+function enterPortalDash(){
+  const name=currentUser.firstName+(currentUser.lastName?' '+currentUser.lastName:'');
+  const initials=(currentUser.firstName[0]+(currentUser.lastName?currentUser.lastName[0]:'')).toUpperCase();
+  document.getElementById('portalName').textContent=name;
+  document.getElementById('portalInitials').textContent=initials;
+  document.getElementById('welcomeName').textContent=currentUser.firstName;
+  document.getElementById('profileFirst').value=currentUser.firstName;
+  document.getElementById('profileLast').value=currentUser.lastName;
+  document.getElementById('profileEmail').value=currentUser.email;
+  document.getElementById('profilePhone').value=currentUser.phone;
+  document.getElementById('profileLoc').value=currentUser.location;
+  document.getElementById('profileFullName').textContent=name;
+  document.getElementById('profileAv').textContent=initials;
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('portalScreen').style.display='block';
+  window.scrollTo(0,0);
+  animateBars();
+}
+function handleLogout(){
+  currentUser=null;
+  document.getElementById('portalScreen').style.display='none';
+  document.getElementById('authScreen').style.display='flex';
+  document.getElementById('loginEmail').value='';
+  document.getElementById('loginPassword').value='';
+  toast('👋 You have been signed out.');
+}
+function saveProfile(){
+  if(!currentUser) return;
+  currentUser.firstName=document.getElementById('profileFirst').value;
+  currentUser.lastName=document.getElementById('profileLast').value;
+  const name=currentUser.firstName+(currentUser.lastName?' '+currentUser.lastName:'');
+  const initials=(currentUser.firstName[0]+(currentUser.lastName?currentUser.lastName[0]:'')).toUpperCase();
+  document.getElementById('portalName').textContent=name;
+  document.getElementById('portalInitials').textContent=initials;
+  document.getElementById('profileFullName').textContent=name;
+  document.getElementById('profileAv').textContent=initials;
+  document.getElementById('welcomeName').textContent=currentUser.firstName;
+  toast('✅ Profile saved.');
+}
+
+// ══ PORTAL NAV ══
+function showPP(id,el){
+  document.querySelectorAll('.pp').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.pnav-item').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('pp-'+id);
+  if(pg) pg.classList.add('active');
+  if(el) el.classList.add('active');
+  window.scrollTo(0,0);
+  animateBars();
+}
+
+// ══ BOOKING FORM ══
+function updateSvcPrice(){
+  const val=document.getElementById('bsService').value;
+  const note=document.getElementById('svcPriceNote');
+  const display=document.getElementById('svcPriceDisplay');
+  if(val&&val!=='0'){ display.textContent='From R'+parseInt(val).toLocaleString('en-ZA'); note.style.display='block'; }
+  else note.style.display='none';
+}
+function submitBooking(){
+  const svc=document.getElementById('bsService').value;
+  if(svc==='0'){ toast('⚠️ Please select a service.'); return; }
+  toast('✅ Booking submitted! We will contact you shortly.');
+}
+
+// ══ ESC to close modals ══
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.open').forEach(o => {
+      o.classList.remove('open'); document.body.style.overflow='';
+    });
+  }
+});
+</script>
+</body>
+</html>
